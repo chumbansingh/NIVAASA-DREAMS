@@ -8,16 +8,16 @@ function App() {
   const services = [
     {
       number: '01',
-      title: 'Residential Construction',
+      title: 'LUV KUSH PRATHISTHAN',
       description: 'Building beautiful, comfortable and durable homes designed around your lifestyle.',
-      image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=900'
+      image: '2122.png'
     },
     {
       number: '02',
-      title: 'Commercial Construction',
+      title: 'INCUBATION CENTRE',
       description: 'Modern commercial spaces built with quality, precision and professional expertise.',
-      image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=900'
-    },
+      image: 'angulars.png'
+     },
     {
       number: '03',
       title: 'Architecture & Design',
@@ -30,17 +30,17 @@ function App() {
     {
       title: 'Modern Family Residence',
       category: 'Residential',
-      image: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1000'
+      image: '3.jpg'
     },
     {
       title: 'Contemporary Living',
       category: 'Luxury Homes',
-      image: 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=1000'
+      image: '1.png'
     },
     {
       title: 'Modern Architecture',
       category: 'Commercial',
-      image: 'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=1000'
+      image: 'back elevation.png'
     }
   ];
 
