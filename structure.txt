@@ -1,0 +1,118 @@
+my structure gonna be this :niwasa-dreams/
+│
+├── frontend/
+│   │
+│   ├── public/
+│   │   ├── logo.png
+│   │   ├── favicon.png
+│   │   └── images/
+│   │
+│   ├── src/
+│   │   │
+│   │   ├── assets/
+│   │   │   ├── images/
+│   │   │   └── icons/
+│   │   │
+│   │   ├── components/
+│   │   │   ├── Navbar.jsx
+│   │   │   ├── Footer.jsx
+│   │   │   ├── AnimatedSection.jsx
+│   │   │   ├── Counter.jsx
+│   │   │   ├── ProjectCard.jsx
+│   │   │   ├── ServiceCard.jsx
+│   │   │   ├── Loading.jsx
+│   │   │   └── ProtectedRoute.jsx
+│   │   │
+│   │   ├── pages/
+│   │   │   ├── Home.jsx
+│   │   │   ├── About.jsx
+│   │   │   ├── Services.jsx
+│   │   │   ├── Projects.jsx
+│   │   │   ├── ProjectDetails.jsx
+│   │   │   ├── Contact.jsx
+│   │   │   ├── Consultation.jsx
+│   │   │   ├── Login.jsx
+│   │   │   ├── Register.jsx
+│   │   │   ├── Profile.jsx
+│   │   │   │
+│   │   │   └── admin/
+│   │   │       ├── Dashboard.jsx
+│   │   │       ├── ManageUsers.jsx
+│   │   │       ├── ManageServices.jsx
+│   │   │       ├── ManageProjects.jsx
+│   │   │       ├── ManageConsultations.jsx
+│   │   │       ├── ManageAppointments.jsx
+│   │   │       └── ManageMessages.jsx
+│   │   │
+│   │   ├── context/
+│   │   │   └── AuthContext.jsx
+│   │   │
+│   │   ├── services/
+│   │   │   └── api.js
+│   │   │
+│   │   ├── styles/
+│   │   │   ├── Global.css
+│   │   │   ├── Home.css
+│   │   │   ├── About.css
+│   │   │   ├── Services.css
+│   │   │   ├── Projects.css
+│   │   │   ├── Contact.css
+│   │   │   ├── Auth.css
+│   │   │   └── Admin.css
+│   │   │
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   │
+│   ├── .env
+│   ├── package.json
+│   └── vite.config.js
+│
+├── backend/
+│   │
+│   ├── config/
+│   │   └── db.js
+│   │
+│   ├── controllers/
+│   │   ├── authController.js
+│   │   ├── userController.js
+│   │   ├── serviceController.js
+│   │   ├── projectController.js
+│   │   ├── consultationController.js
+│   │   ├── appointmentController.js
+│   │   └── messageController.js
+│   │
+│   ├── middleware/
+│   │   ├── authMiddleware.js
+│   │   ├── adminMiddleware.js
+│   │   ├── errorMiddleware.js
+│   │   └── uploadMiddleware.js
+│   │
+│   ├── routes/
+│   │   ├── authRoutes.js
+│   │   ├── userRoutes.js
+│   │   ├── serviceRoutes.js
+│   │   ├── projectRoutes.js
+│   │   ├── consultationRoutes.js
+│   │   ├── appointmentRoutes.js
+│   │   └── messageRoutes.js
+│   │
+│   ├── services/
+│   │   ├── emailService.js
+│   │   └── notificationService.js
+│   │
+│   ├── validators/
+│   │   ├── authValidator.js
+│   │   └── consultationValidator.js
+│   │
+│   ├── app.js
+│   ├── server.js
+│   ├── .env
+│   └── package.json
+│
+├── database/
+│   ├── schema.sql
+│   ├── seed.sql
+│   └── README.md
+│
+├── .gitignore
+└── README.md
