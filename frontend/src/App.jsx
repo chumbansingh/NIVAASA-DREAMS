@@ -10,7 +10,7 @@ function App() {
       number: '01',
       title: 'Luv Kush Pratisthan Community Building',
       description: 'Building beautiful, comfortable and durable homes designed around your lifestyle.',
-      image: ''
+      image: 'c:\Users\ACER\Desktop\xyz\3D ALL IMAGES\LUV KUSH PRATHISTHAN\2122.png'
     },
     {
       number: '02',
