@@ -8,9 +8,9 @@ function App() {
   const services = [
     {
       number: '01',
-      title: 'Residential Construction',
+      title: 'Luv Kush Pratisthan Community Building',
       description: 'Building beautiful, comfortable and durable homes designed around your lifestyle.',
-      image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=900'
+      image: ''
     },
     {
       number: '02',
