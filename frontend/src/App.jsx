@@ -10,14 +10,14 @@ function App() {
       number: '01',
       title: 'Luv Kush Pratisthan Community Building',
       description: 'Building beautiful, comfortable and durable homes designed around your lifestyle.',
-      image: 'c:\Users\ACER\Desktop\xyz\3D ALL IMAGES\LUV KUSH PRATHISTHAN\2122.png'
+      image: '2122.png'
     },
     {
       number: '02',
-      title: 'Commercial Construction',
+      title: 'INCUBATION CENTRE',
       description: 'Modern commercial spaces built with quality, precision and professional expertise.',
-      image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=900'
-    },
+      image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=900'
+     },
     {
       number: '03',
       title: 'Architecture & Design',
@@ -30,17 +30,17 @@ function App() {
     {
       title: 'Modern Family Residence',
       category: 'Residential',
-      image: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1000'
+      image: '3.jpg'
     },
     {
       title: 'Contemporary Living',
       category: 'Luxury Homes',
-      image: 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=1000'
+      image: '1.png'
     },
     {
       title: 'Modern Architecture',
       category: 'Commercial',
-      image: 'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=1000'
+      image: 'back elevation.png'
     }
   ];
 
