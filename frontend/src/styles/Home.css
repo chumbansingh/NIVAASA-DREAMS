@@ -486,7 +486,7 @@
 }
 
 .why-home-card:hover {
-  background: #eeede7;
+  background: #2b2609;
 }
 
 .why-home-card svg {
@@ -885,4 +885,30 @@
   position: absolute;
   right: 28px;
   bottom: 32px;
+}
+
+/* TEMPORARY DEBUG FIX */
+
+.why-home-section,
+.home-contact-section {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: relative;
+}
+
+.why-home-card {
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+.why-home-section {
+  display: grid !important;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: 40px;
+}
+
+.home-contact-content {
+  opacity: 1 !important;
+  visibility: visible !important;
 }

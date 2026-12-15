@@ -1,5 +1,6 @@
 
 import { motion } from "framer-motion";
+
 import {
   ArrowRight,
   ArrowUpRight,
@@ -15,7 +16,6 @@ import {
   Award,
   Clock,
   CheckCircle2,
-  MoveUpRight
 } from "lucide-react";
 
 import AnimatedSection from "../components/AnimatedSection";
@@ -25,135 +25,114 @@ import ProjectCard from "../components/ProjectCard";
 
 import "../styles/Home.css";
 
+
+// SERVICES
 const services = [
   {
     number: "01",
     title: "Residential Construction",
-    description:
-      "Building beautiful, comfortable and durable homes designed around your lifestyle.",
-    icon: House
+    description: "Building beautiful, comfortable and durable homes designed around your lifestyle.",
+    icon: House,
   },
   {
     number: "02",
     title: "Commercial Construction",
-    description:
-      "Creating modern commercial spaces that combine functionality and professional design.",
-    icon: Building2
+    description: "Creating modern commercial spaces that combine functionality and professional design.",
+    icon: Building2,
   },
   {
     number: "03",
     title: "Architectural Design",
-    description:
-      "Thoughtful architectural planning that balances creativity, aesthetics and practicality.",
-    icon: DraftingCompass
+    description: "Thoughtful architectural planning that balances creativity, aesthetics and practicality.",
+    icon: DraftingCompass,
   },
   {
     number: "04",
     title: "Interior Design",
-    description:
-      "Transforming interiors into elegant, comfortable and inspiring environments.",
-    icon: Paintbrush
+    description: "Transforming interiors into elegant, comfortable and inspiring environments.",
+    icon: Paintbrush,
   },
   {
     number: "05",
     title: "Renovation",
-    description:
-      "Giving existing spaces a fresh identity through quality renovation and improvement.",
-    icon: HardHat
+    description: "Giving existing spaces a fresh identity through quality renovation and improvement.",
+    icon: HardHat,
   },
   {
     number: "06",
     title: "Project Planning",
-    description:
-      "Careful planning and coordination to ensure smooth project execution.",
-    icon: Ruler
-  }
+    description: "Careful planning and coordination to ensure smooth project execution.",
+    icon: Ruler,
+  },
 ];
 
+// PROJECTS
 const projects = [
   {
     id: 1,
     title: "Modern Family Residence",
     category: "Residential Architecture",
-    image:
-      "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=85"
+    image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=85",
   },
   {
     id: 2,
     title: "Contemporary Living",
     category: "Luxury Residential",
-    image:
-      "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1000&q=85"
+    image: "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1000&q=85",
   },
-  {
-    id: 3,
-    title: "Elegant Architecture",
-    category: "Modern Architecture",
-    image:
-      "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1000&q=85"
-  },
-  {
-    id: 4,
-    title: "Minimalist Interior",
-    category: "Interior Design",
-    image:
-      "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=85"
-  }
 ];
 
+// WHY CHOOSE US
 const advantages = [
   {
     icon: ShieldCheck,
     title: "Quality Assurance",
-    description:
-      "We prioritize quality materials, careful workmanship and lasting results."
+    description: "We prioritize quality materials, careful workmanship and lasting results.",
   },
   {
     icon: Lightbulb,
     title: "Innovative Ideas",
-    description:
-      "We combine creativity and modern solutions to bring every vision to life."
+    description: "We combine creativity and modern solutions to bring every vision to life.",
   },
   {
     icon: Award,
     title: "Professional Service",
-    description:
-      "We value transparency, responsibility and professional standards."
+    description: "We value transparency, responsibility and professional standards.",
   },
   {
     icon: Clock,
     title: "Timely Delivery",
-    description:
-      "We believe in organized planning and efficient project management."
-  }
+    description: "We believe in organized planning and efficient project management.",
+  },
 ];
 
+// WORKING PROCESS
 const process = [
   {
     number: "01",
     title: "Consultation",
-    description: "We understand your requirements, ideas and expectations."
+    description: "We understand your requirements, ideas and expectations.",
   },
   {
     number: "02",
     title: "Planning & Design",
-    description: "We develop creative concepts and practical project plans."
+    description: "We develop creative concepts and practical project plans.",
   },
   {
     number: "03",
     title: "Construction",
-    description: "We turn the approved design into reality with care."
+    description: "We turn the approved design into reality with care.",
   },
   {
     number: "04",
     title: "Final Delivery",
-    description: "We focus on quality checks and the finishing details."
-  }
+    description: "We focus on quality checks and the finishing details.",
+  },
 ];
 
 const fadeUp = {
   hidden: { opacity: 0, y: 35 },
-  visible: { opacity: 1, y: 0 }
+  visible: { opacity: 1, y: 0 },
 };
 
 function Home() {
@@ -185,7 +164,7 @@ function Home() {
               variants={fadeUp}
               transition={{ duration: 0.8 }}
             >
-              NIWASA DREAMS PRIVATE LIMITED
+              NIVAASA DREAMS PRIVATE LIMITED
             </motion.span>
 
             <motion.h1
@@ -243,7 +222,7 @@ function Home() {
       <AnimatedSection className="introduction-section" id="introduction">
 
         <div className="intro-heading">
-          <span className="section-eyebrow">WELCOME TO NIWASA DREAMS</span>
+          <span className="section-eyebrow">WELCOME TO NIVAASA DREAMS</span>
 
           <h2>
             More Than Structures.
@@ -254,7 +233,7 @@ function Home() {
 
         <div className="intro-description">
           <p>
-            At Niwasa Dreams Private Limited, we believe that every
+            At Nivaasa Dreams Private Limited, we believe that every
             structure begins with a dream. We are dedicated to
             transforming ideas into meaningful spaces through
             thoughtful planning, modern design and dependable
@@ -297,9 +276,8 @@ function Home() {
             Turning Visions Into
             <span> Lasting Reality.</span>
           </h2>
-
-          <p>
-            Niwasa Dreams Private Limited is built around a simple
+           <p>
+            Nivaasa Dreams Private Limited is built around a simple
             belief: every space should reflect the dreams and
             aspirations of the people who experience it.
           </p>
@@ -498,7 +476,7 @@ function Home() {
 
         <AnimatedSection className="why-home-intro">
 
-          <span className="section-eyebrow">WHY NIWASA DREAMS</span>
+          <span className="section-eyebrow">WHY NIVAASA DREAMS</span>
 
           <h2 className="home-heading">
             Built On Trust.
