@@ -1,13 +1,16 @@
--- Sample data for development. Run once after schema.sql.
 
-INSERT INTO services (title, description, icon) VALUES
-('Architectural Design Consulting', 'Expert guidance on building layouts, structural planning and design that fits your land, budget and lifestyle.', 'design'),
-('Construction Management', 'Planning, scheduling and on-site supervision to keep your project on time and on budget.', 'management'),
-('Cost Estimation and Budgeting', 'Accurate material and labour estimates so you know the full cost before you build.', 'estimate'),
-('Structural and Site Inspection', 'Independent inspection of construction quality, safety and compliance with building codes.', 'inspection'),
-('Renovation and Remodeling Advice', 'Practical advice for upgrading or extending existing buildings.', 'renovation');
+\set ON_ERROR_STOP on
+\getenv admin_email NIVAASA_ADMIN_EMAIL
+\getenv admin_hash NIVAASA_ADMIN_HASH
 
-INSERT INTO projects (title, description, location, category, status, client_name) VALUES
-('Sample Residential House', 'Sample project description. Replace with real project details.', 'Biratnagar', 'Residential', 'completed', 'Sample Client'),
-('Sample Commercial Complex', 'Sample project description. Replace with real project details.', 'Itahari', 'Commercial', 'ongoing', 'Sample Client'),
-('Sample Apartment Building', 'Sample project description. Replace with real project details.', 'Kathmandu', 'Residential', 'upcoming', 'Sample Client');
+BEGIN;
+LOCK TABLE users IN SHARE ROW EXCLUSIVE MODE;
+
+INSERT INTO users (full_name, email, password_hash, role)
+SELECT 'Nivaasa Administrator', LOWER(BTRIM(:'admin_email')),
+       :'admin_hash', 'admin'
+WHERE NOT EXISTS (
+    SELECT 1 FROM users WHERE role = 'admin'
+);
+
+COMMIT;
