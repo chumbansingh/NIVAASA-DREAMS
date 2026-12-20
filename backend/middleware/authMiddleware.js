@@ -1,31 +1,23 @@
-const jwt = require('jsonwebtoken');
-const pool = require('../config/db');
+import { env } from '../config/env.js';
+import { authenticateSession } from '../services/authService.js';
+import { AppError } from '../utils/http.js';
 
-const protect = async (req, res, next) => {
-  const header = req.headers.authorization;
+export const sessionCookieName = env.production ? '__Host-nivaasa_session' : 'nivaasa_session';
+export const sessionCookieOptions = Object.freeze({
+  httpOnly: true, secure: env.production, sameSite: 'lax', path: '/',
+});
 
-  if (!header || !header.startsWith('Bearer ')) {
-    return res.status(401).json({ message: 'Not authorized, no token' });
-  }
+function readSessionCookie(req) {
+  const prefix = `${sessionCookieName}=`;
+  const matches = (req.headers.cookie ?? '').split(';').map(value => value.trim()).filter(value => value.startsWith(prefix));
+  if (matches.length !== 1) return null;
+  const token = matches[0].slice(prefix.length);
+  return /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(token) ? token : null;
+}
 
-  try {
-    const token = header.split(' ')[1];
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-    const result = await pool.query(
-      'SELECT id, full_name, email, phone, role FROM users WHERE id = $1',
-      [decoded.id]
-    );
-
-    if (result.rows.length === 0) {
-      return res.status(401).json({ message: 'User no longer exists' });
-    }
-
-    req.user = result.rows[0];
-    next();
-  } catch (err) {
-    return res.status(401).json({ message: 'Not authorized, token invalid or expired' });
-  }
-};
-
-module.exports = { protect };
+export async function protect(req, res, next) {
+  const token = readSessionCookie(req);
+  if (!token) throw new AppError(401, 'Authentication required');
+  req.user = await authenticateSession(token);
+  next();
+}

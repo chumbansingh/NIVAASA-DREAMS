@@ -1,21 +1,41 @@
-require('dotenv').config();
-const app = require('./app');
-const pool = require('./config/db');
+import app from './app.js';
+import pool from './config/db.js';
+import { env } from './config/env.js';
 
-const PORT = process.env.PORT || 5000;
+let server;
+let stopping = false;
 
-const startServer = async () => {
+async function shutdown(exitCode = 0) {
+  if (stopping) return;
+  stopping = true;
+  const deadline = setTimeout(() => process.exit(1), 10000);
+  deadline.unref();
   try {
-    const result = await pool.query('SELECT NOW()');
-    console.log('PostgreSQL connected at', result.rows[0].now);
-
-    app.listen(PORT, () => {
-      console.log(`Server running on port ${PORT}`);
-    });
-  } catch (err) {
-    console.error('Database connection failed:', err.message);
-    process.exit(1);
+    if (server?.listening) {
+      await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+    }
+    await pool.end();
+    process.exitCode = exitCode;
+  } catch (error) {
+    console.error('Shutdown failed:', error.code || error.name);
+    process.exitCode = 1;
+  } finally {
+    clearTimeout(deadline);
   }
-};
+}
 
-startServer();
+try {
+  await pool.query('SELECT 1');
+  console.log('PostgreSQL connected');
+  server = app.listen(env.PORT, () => console.log(`Server running on port ${env.PORT}`));
+  server.requestTimeout = 15000;
+  server.on('error', error => {
+    console.error('Server error:', error.code || error.name);
+    void shutdown(1);
+  });
+  process.once('SIGINT', () => void shutdown());
+  process.once('SIGTERM', () => void shutdown());
+} catch (error) {
+  console.error('Startup failed:', error.code || error.name);
+  await shutdown(1);
+}

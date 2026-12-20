@@ -1,27 +1,14 @@
-const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { z } from 'zod';
 
-const validateRegister = (req, res, next) => {
-  const { full_name, email, password } = req.body;
+const email = z.string().trim().toLowerCase().max(150).email();
+const password = z.string().min(1).refine(value => Buffer.byteLength(value, 'utf8') <= 72, 'Password must not exceed 72 UTF-8 bytes');
+const phone = z.string().trim().min(7).max(20).regex(/^\+?[0-9][0-9 ()-]*$/).optional();
 
-  if (!full_name || !email || !password) {
-    return res.status(400).json({ message: 'Full name, email and password are required' });
-  }
-  if (!emailRegex.test(email)) {
-    return res.status(400).json({ message: 'Please enter a valid email' });
-  }
-  if (password.length < 6) {
-    return res.status(400).json({ message: 'Password must be at least 6 characters' });
-  }
-  next();
-};
+export const registerSchema = z.object({
+  full_name: z.string().trim().min(1).max(100),
+  email,
+  password: password.refine(value => Array.from(value).length >= 12, 'Password must contain at least 12 characters'),
+  phone,
+}).strict();
 
-const validateLogin = (req, res, next) => {
-  const { email, password } = req.body;
-
-  if (!email || !password) {
-    return res.status(400).json({ message: 'Email and password are required' });
-  }
-  next();
-};
-
-module.exports = { validateRegister, validateLogin };
+export const loginSchema = z.object({ email, password }).strict();

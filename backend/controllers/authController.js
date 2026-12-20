@@ -1,68 +1,29 @@
-const bcrypt = require('bcrypt');
-const jwt = require('jsonwebtoken');
-const pool = require('../config/db');
+import { env } from '../config/env.js';
+import { sessionCookieName, sessionCookieOptions } from '../middleware/authMiddleware.js';
+import { registerClient, loginClient } from '../services/authService.js';
+import { success } from '../utils/http.js';
 
-const generateToken = (user) =>
-  jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET, {
-    expiresIn: process.env.JWT_EXPIRES_IN || '7d',
-  });
+function setSession(res, token) {
+  res.cookie(sessionCookieName, token, { ...sessionCookieOptions, maxAge: env.jwtSeconds * 1000 });
+}
 
-// POST /api/auth/register
-const register = async (req, res, next) => {
-  try {
-    const { full_name, email, password, phone } = req.body;
-    const cleanEmail = email.toLowerCase().trim();
+export async function register(req, res) {
+  const { user, token } = await registerClient(req.validated.body);
+  setSession(res, token);
+  return success(res, { user }, 'Account created', 201);
+}
 
-    const existing = await pool.query('SELECT id FROM users WHERE email = $1', [cleanEmail]);
-    if (existing.rows.length > 0) {
-      return res.status(409).json({ message: 'Email is already registered' });
-    }
+export async function login(req, res) {
+  const { user, token } = await loginClient(req.validated.body);
+  setSession(res, token);
+  return success(res, { user }, 'Logged in');
+}
 
-    const password_hash = await bcrypt.hash(password, 10);
+export function logout(req, res) {
+  res.clearCookie(sessionCookieName, sessionCookieOptions);
+  return success(res, null, 'Logged out');
+}
 
-    const result = await pool.query(
-      `INSERT INTO users (full_name, email, password_hash, phone)
-       VALUES ($1, $2, $3, $4)
-       RETURNING id, full_name, email, phone, role, created_at`,
-      [full_name.trim(), cleanEmail, password_hash, phone || null]
-    );
-
-    const user = result.rows[0];
-    res.status(201).json({ user, token: generateToken(user) });
-  } catch (err) {
-    next(err);
-  }
-};
-
-// POST /api/auth/login
-const login = async (req, res, next) => {
-  try {
-    const { email, password } = req.body;
-
-    const result = await pool.query('SELECT * FROM users WHERE email = $1', [
-      email.toLowerCase().trim(),
-    ]);
-    const user = result.rows[0];
-
-    if (!user) {
-      return res.status(401).json({ message: 'Invalid email or password' });
-    }
-
-    const isMatch = await bcrypt.compare(password, user.password_hash);
-    if (!isMatch) {
-      return res.status(401).json({ message: 'Invalid email or password' });
-    }
-
-    delete user.password_hash;
-    res.json({ user, token: generateToken(user) });
-  } catch (err) {
-    next(err);
-  }
-};
-
-// GET /api/auth/me  (protected)
-const getMe = async (req, res) => {
-  res.json({ user: req.user });
-};
-
-module.exports = { register, login, getMe };
+export function getMe(req, res) {
+  return success(res, { user: req.user }, 'Current user retrieved');
+}
