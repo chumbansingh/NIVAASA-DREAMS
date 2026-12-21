@@ -9,7 +9,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "test": "node --test --test-concurrency=1 tests/auth.test.js tests/users.test.js tests/services.test.js tests/projects.test.js tests/consultations.test.js tests/appointments.test.js"
+    "test": "node --test --test-concurrency=1 tests/auth.test.js tests/users.test.js tests/services.test.js tests/projects.test.js tests/consultations.test.js tests/appointments.test.js tests/messages.test.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
