@@ -20,7 +20,7 @@ export const listUsersSchema = z.object({
   search: z.string().trim().max(100)
     .refine(value => !/[\u0000-\u001f\u007f]/.test(value), 'Invalid search text')
     .optional(),
-  role: z.enum(['admin', 'client']).optional(),
+  role: z.enum(['admin', 'client', 'engineer']).optional(),
   status: z.enum(['active', 'inactive']).optional(),
 }).strict();
 

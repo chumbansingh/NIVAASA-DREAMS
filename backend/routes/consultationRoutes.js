@@ -11,9 +11,9 @@ import { createConsultationSchema, consultationFilterSchema,
 
 const router = Router();
 router.post('/', consultationLimiter, optionalProtect, validate(createConsultationSchema), createConsultation);
-router.get('/me', protect, validate(consultationFilterSchema, 'query'), getMyConsultations);
+router.get('/me', protect, requireRole('client', 'admin'), validate(consultationFilterSchema, 'query'), getMyConsultations);
 router.get('/', protect, requireRole('admin'), validate(consultationFilterSchema, 'query'), getAllConsultations);
-router.get('/:id', protect, validate(idSchema, 'params'), getConsultationById);
+router.get('/:id', protect, requireRole('client', 'admin'), validate(idSchema, 'params'), getConsultationById);
 router.patch('/:id/status', protect, requireRole('admin'), validate(idSchema, 'params'),
   validate(updateConsultationStatusSchema), updateConsultationStatus);
 

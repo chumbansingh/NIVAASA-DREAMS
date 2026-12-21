@@ -11,9 +11,9 @@ import { appointmentFilterSchema, createAppointmentSchema,
 const router = Router();
 const admin = requireRole('admin');
 router.use(protect);
-router.get('/me', validate(appointmentFilterSchema, 'query'), getMyAppointments);
+router.get('/me', requireRole('client', 'admin'), validate(appointmentFilterSchema, 'query'), getMyAppointments);
 router.get('/', admin, validate(appointmentFilterSchema, 'query'), getAllAppointments);
-router.get('/:id', validate(idSchema, 'params'), getAppointmentById);
+router.get('/:id', requireRole('client', 'admin'), validate(idSchema, 'params'), getAppointmentById);
 router.post('/', admin, validate(createAppointmentSchema), createAppointment);
 router.patch('/:id', admin, validate(idSchema, 'params'), validate(updateAppointmentSchema), updateAppointment);
 export default router;

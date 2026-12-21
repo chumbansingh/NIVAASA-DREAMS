@@ -28,7 +28,9 @@ export async function getDashboardSnapshot(limit) {
          'clients', count(*) FILTER (WHERE role = 'client'),
          'active_clients', count(*) FILTER (WHERE role = 'client' AND is_active),
          'admins', count(*) FILTER (WHERE role = 'admin'),
-         'active_admins', count(*) FILTER (WHERE role = 'admin' AND is_active)
+         'active_admins', count(*) FILTER (WHERE role = 'admin' AND is_active),
+         'engineers', count(*) FILTER (WHERE role = 'engineer'),
+         'active_engineers', count(*) FILTER (WHERE role = 'engineer' AND is_active)
        ) FROM users) AS users,
        (SELECT jsonb_build_object(
          'total', count(*), 'active', count(*) FILTER (WHERE is_active),

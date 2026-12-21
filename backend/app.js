@@ -12,6 +12,7 @@ import consultationRoutes from './routes/consultationRoutes.js';
 import appointmentRoutes from './routes/appointmentRoutes.js';
 import messageRoutes from './routes/messageRoutes.js';
 import dashboardRoutes from './routes/dashboardRoutes.js';
+import engineerRoutes from './routes/engineerRoutes.js';
 
 const app = express();
 app.disable('x-powered-by');
@@ -43,6 +44,7 @@ app.use(express.json({ limit: '100kb' }));
 app.get('/api/health', (req, res) => success(res, { status: 'ok' }, 'Nivaasa Dreams API is running'));
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/engineers', engineerRoutes);
 app.use('/api/services', serviceRoutes);
 app.use('/api/projects', projectRoutes);
 app.use('/api/consultations', consultationRoutes);

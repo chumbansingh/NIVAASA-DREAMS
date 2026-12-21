@@ -23,6 +23,7 @@ export async function submitConsultation(input, user) {
   return queries.withConsultationTransaction(async db => {
     const account = user ? await queries.lockActiveUser(user.id, db) : null;
     if (user && !account) throw new AppError(401, 'Invalid or expired session');
+    if (account?.role === 'engineer') throw new AppError(403, 'Engineers cannot submit client consultations');
     if (account && input.email !== account.email) {
       throw new AppError(400, 'Use your registered email for an authenticated consultation');
     }
