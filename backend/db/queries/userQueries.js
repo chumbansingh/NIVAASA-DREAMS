@@ -107,3 +107,12 @@ export async function withUserStatusTransaction(work) {
     client.release(releaseError);
   }
 }
+
+export async function hasActiveEngineerAppointments(id, db) {
+  // Coordinate with lockEngineer() and engineer decision authentication.
+  await db.query('SELECT id FROM users WHERE id = $1 FOR UPDATE', [id]);
+  const { rows } = await db.query(
+    `SELECT EXISTS (SELECT 1 FROM appointments WHERE engineer_id = $1
+      AND status IN ('scheduled','confirmed')) AS active`, [id]);
+  return rows[0].active;
+}

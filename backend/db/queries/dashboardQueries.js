@@ -12,10 +12,10 @@ export async function getDashboardSnapshot(limit) {
        ORDER BY c.created_at DESC, c.id DESC LIMIT $1
      ), upcoming_appointments AS (
        SELECT a.id, a.consultation_id, c.full_name, a.starts_at, a.ends_at, a.status,
-         s.title AS service_title
+         s.title AS service_title, a.engineer_id, e.full_name AS engineer_name, a.assignment_status
        FROM appointments a JOIN consultations c ON c.id = a.consultation_id
-       LEFT JOIN services s ON s.id = c.service_id CROSS JOIN bounds b
-       WHERE a.status IN ('scheduled', 'confirmed') AND a.starts_at >= b.as_of
+       LEFT JOIN services s ON s.id = c.service_id LEFT JOIN users e ON e.id = a.engineer_id CROSS JOIN bounds b
+       WHERE a.status IN ('scheduled', 'confirmed') AND a.assignment_status <> 'rejected' AND a.starts_at >= b.as_of
        ORDER BY a.starts_at ASC, a.id ASC LIMIT $1
      ), recent_messages AS (
        SELECT id, name, subject, is_read, created_at
@@ -54,8 +54,10 @@ export async function getDashboardSnapshot(limit) {
          'confirmed', count(*) FILTER (WHERE status = 'confirmed'),
          'completed', count(*) FILTER (WHERE status = 'completed'),
          'cancelled', count(*) FILTER (WHERE status = 'cancelled'),
-         'upcoming', count(*) FILTER (WHERE status IN ('scheduled', 'confirmed') AND starts_at >= b.as_of),
-         'today', count(*) FILTER (WHERE status <> 'cancelled'
+         'awaiting_assignment', count(*) FILTER (WHERE status = 'scheduled' AND assignment_status IN ('unassigned','rejected')),
+         'awaiting_engineer', count(*) FILTER (WHERE status = 'scheduled' AND assignment_status = 'pending'),
+         'upcoming', count(*) FILTER (WHERE status IN ('scheduled', 'confirmed') AND assignment_status <> 'rejected' AND starts_at >= b.as_of),
+         'today', count(*) FILTER (WHERE status <> 'cancelled' AND assignment_status <> 'rejected'
            AND starts_at >= (b.local_day AT TIME ZONE 'Asia/Kathmandu')
            AND starts_at < ((b.local_day + interval '1 day') AT TIME ZONE 'Asia/Kathmandu'))
        ) FROM appointments) AS appointments,

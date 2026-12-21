@@ -4,6 +4,7 @@ import {
   updateUserProfile,
   listUsers,
   countActiveAdmins,
+  hasActiveEngineerAppointments,
   setUserStatus,
   withUserStatusTransaction,
 } from '../db/queries/userQueries.js';
@@ -49,6 +50,9 @@ export async function changeUserStatus(actorId, targetId, isActive) {
 
     if (!isActive && target.role === 'admin' && await countActiveAdmins(db) <= 1) {
       throw new AppError(409, 'Cannot deactivate the last active administrator');
+    }
+    if (!isActive && target.role === 'engineer' && await hasActiveEngineerAppointments(targetId, db)) {
+      throw new AppError(409, 'Reassign or resolve active appointments before deactivating this engineer');
     }
     return setUserStatus(targetId, isActive, db);
   });

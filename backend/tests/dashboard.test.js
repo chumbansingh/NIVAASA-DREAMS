@@ -116,7 +116,7 @@ test('Phase 3G dashboard: authorization, live aggregates and recent records', as
       // Compare today's count using the exact Nepal date of the snapshot.
       const { rows: [today] } = await pool.query(
         `SELECT count(*)::integer AS total FROM appointments
-         WHERE status <> 'cancelled' AND (starts_at AT TIME ZONE 'Asia/Kathmandu')::date = ($1::timestamptz AT TIME ZONE 'Asia/Kathmandu')::date`, [data.generated_at],
+         WHERE status <> 'cancelled' AND assignment_status <> 'rejected' AND (starts_at AT TIME ZONE 'Asia/Kathmandu')::date = ($1::timestamptz AT TIME ZONE 'Asia/Kathmandu')::date`, [data.generated_at],
       );
       assert.equal(data.summary.appointments.today, today.total);
       delta('messages', 'total', 6); delta('messages', 'unread', 5); delta('messages', 'read', 1);
@@ -131,12 +131,12 @@ test('Phase 3G dashboard: authorization, live aggregates and recent records', as
       assert.deepEqual(data.recent_messages.map(m => m.id), messages.slice(1).reverse());
       assert.ok(data.recent_consultations.some(c => c.id === consultation.id));
       const { rows: [upcomingCount] } = await pool.query(
-        `SELECT count(*)::integer AS total FROM appointments WHERE status IN ('scheduled','confirmed') AND starts_at >= $1`,
+        `SELECT count(*)::integer AS total FROM appointments WHERE status IN ('scheduled','confirmed') AND assignment_status <> 'rejected' AND starts_at >= $1`,
         [data.generated_at],
       );
       assert.equal(data.summary.appointments.upcoming, upcomingCount.total);
       const { rows: expected } = await pool.query(
-        `SELECT id FROM appointments WHERE status IN ('scheduled','confirmed') AND starts_at >= $1
+        `SELECT id FROM appointments WHERE status IN ('scheduled','confirmed') AND assignment_status <> 'rejected' AND starts_at >= $1
          ORDER BY starts_at, id LIMIT 5`, [data.generated_at],
       );
       assert.deepEqual(data.upcoming_appointments.map(a => a.id), expected.map(a => a.id));
