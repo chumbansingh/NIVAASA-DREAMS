@@ -5,6 +5,7 @@ import { env } from './config/env.js';
 import { AppError, success } from './utils/http.js';
 import { notFound, errorHandler } from './middleware/errorMiddleware.js';
 import authRoutes from './routes/authRoutes.js';
+import userRoutes from './routes/userRoutes.js';
 import serviceRoutes from './routes/serviceRoutes.js';
 import projectRoutes from './routes/projectRoutes.js';
 
@@ -37,6 +38,7 @@ app.use(express.json({ limit: '100kb' }));
 
 app.get('/api/health', (req, res) => success(res, { status: 'ok' }, 'Nivaasa Dreams API is running'));
 app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
 app.use('/api/services', serviceRoutes);
 app.use('/api/projects', projectRoutes);
 app.use(notFound);

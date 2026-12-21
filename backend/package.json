@@ -1,4 +1,3 @@
-
 {
   "name": "nivaasa-backend",
   "version": "1.0.0",
@@ -10,7 +9,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "test": "node --test tests/auth.test.js"
+    "test": "node --test --test-concurrency=1 tests/auth.test.js tests/users.test.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
