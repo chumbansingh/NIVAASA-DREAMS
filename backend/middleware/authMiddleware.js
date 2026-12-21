@@ -21,3 +21,11 @@ export async function protect(req, res, next) {
   req.user = await authenticateSession(token);
   next();
 }
+
+export async function optionalProtect(req, res, next) {
+  const hasSession = (req.headers.cookie ?? '').split(';')
+    .some(value => value.trim().split('=', 1)[0].trim() === sessionCookieName);
+  if (!hasSession) return next();
+  // Never silently downgrade an expired or malformed session to a guest request.
+  return protect(req, res, next);
+}

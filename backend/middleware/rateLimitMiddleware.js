@@ -13,3 +13,4 @@ function createLimiter(limit) {
 
 export const loginLimiter = createLimiter(10);
 export const registerLimiter = createLimiter(5);
+export const consultationLimiter = createLimiter(20);

@@ -8,6 +8,7 @@ import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import serviceRoutes from './routes/serviceRoutes.js';
 import projectRoutes from './routes/projectRoutes.js';
+import consultationRoutes from './routes/consultationRoutes.js';
 
 const app = express();
 app.disable('x-powered-by');
@@ -41,6 +42,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/services', serviceRoutes);
 app.use('/api/projects', projectRoutes);
+app.use('/api/consultations', consultationRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
