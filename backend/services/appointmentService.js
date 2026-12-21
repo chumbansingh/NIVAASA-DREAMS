@@ -1,3 +1,4 @@
+import { setActivityActor } from '../db/queries/activityQueries.js';
 import { AppError } from '../utils/http.js';
 import * as queries from '../db/queries/appointmentQueries.js';
 import { withConsultationTransaction, lockActiveUser, lockConsultation,
@@ -29,6 +30,7 @@ async function calendarTransaction(actorId, work, role = 'admin') {
       const actor = await lockActiveUser(actorId, db);
       if (!actor) throw new AppError(401, 'Invalid or expired session');
       if (actor.role !== role) throw new AppError(403, 'Insufficient permissions');
+      await setActivityActor(db, actor);
       return work(db);
     });
   } catch (error) {

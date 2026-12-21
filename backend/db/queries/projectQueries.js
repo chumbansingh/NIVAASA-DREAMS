@@ -40,10 +40,10 @@ export async function findProjectById(id, admin = false) {
   return rows[0]?.project ?? null;
 }
 
-export async function insertProject(input) {
+export async function insertProject(input, db = pool) {
   const { title, description, location, category, status, client_name,
     start_date, completion_date, cover_image, images, is_published } = input;
-  const { rows } = await pool.query(
+  const { rows } = await db.query(
     `INSERT INTO projects (title, description, location, category, status, client_name,
        start_date, completion_date, cover_image, images, is_published)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
@@ -56,10 +56,10 @@ export async function insertProject(input) {
   return rows[0];
 }
 
-export async function updateProject(id, input) {
+export async function updateProject(id, input, db = pool) {
   const { title, description, location, category, status, client_name,
     start_date, completion_date, cover_image, images, is_published } = input;
-  const { rows } = await pool.query(
+  const { rows } = await db.query(
     `UPDATE projects SET
        title = COALESCE($2::varchar, title),
        description = CASE WHEN $3::boolean THEN $4::text ELSE description END,
@@ -84,8 +84,8 @@ export async function updateProject(id, input) {
   return rows[0] ?? null;
 }
 
-export async function deleteDraftProject(id) {
-  const { rows } = await pool.query(
+export async function deleteDraftProject(id, db = pool) {
+  const { rows } = await db.query(
     'DELETE FROM projects WHERE id = $1 AND NOT is_published RETURNING id', [id],
   );
   return rows[0] ?? null;

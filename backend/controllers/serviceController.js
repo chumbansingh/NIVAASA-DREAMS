@@ -22,16 +22,16 @@ export async function getAdminServiceById(req, res) {
 }
 
 export async function createService(req, res) {
-  const data = await services.addService(req.validated.body);
+  const data = await services.addService(req.validated.body, req.user.id);
   return success(res, data, 'Service created', 201);
 }
 
 export async function updateService(req, res) {
-  const data = await services.editService(req.validated.params.id, req.validated.body);
+  const data = await services.editService(req.validated.params.id, req.validated.body, req.user.id);
   return success(res, data, 'Service updated');
 }
 
 export async function deleteService(req, res) {
-  const data = await services.deactivateService(req.validated.params.id);
+  const data = await services.deactivateService(req.validated.params.id, req.user.id);
   return success(res, { id: data.id }, 'Service deactivated');
 }

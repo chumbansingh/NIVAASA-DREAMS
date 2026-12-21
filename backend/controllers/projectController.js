@@ -14,11 +14,11 @@ export async function getAdminProjectById(req, res) {
   return success(res, await projects.getProject(req.validated.params.id, true), 'Project retrieved');
 }
 export async function createProject(req, res) {
-  return success(res, await projects.addProject(req.validated.body), 'Project created', 201);
+  return success(res, await projects.addProject(req.validated.body, req.user.id), 'Project created', 201);
 }
 export async function updateProject(req, res) {
-  return success(res, await projects.editProject(req.validated.params.id, req.validated.body), 'Project updated');
+  return success(res, await projects.editProject(req.validated.params.id, req.validated.body, req.user.id), 'Project updated');
 }
 export async function deleteProject(req, res) {
-  return success(res, await projects.removeProject(req.validated.params.id), 'Project deleted');
+  return success(res, await projects.removeProject(req.validated.params.id, req.user.id), 'Project deleted');
 }

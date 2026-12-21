@@ -27,8 +27,8 @@ export async function findServiceById(id, activeOnly = true) {
   return rows[0] ?? null;
 }
 
-export async function insertService({ title, description, icon, image_url, is_active }) {
-  const { rows } = await pool.query(
+export async function insertService({ title, description, icon, image_url, is_active }, db = pool) {
+  const { rows } = await db.query(
     `INSERT INTO services (title, description, icon, image_url, is_active)
      VALUES ($1, $2, $3, $4, $5)
      RETURNING id, title, description, icon, image_url, is_active, created_at, updated_at`,
@@ -37,9 +37,9 @@ export async function insertService({ title, description, icon, image_url, is_ac
   return rows[0];
 }
 
-export async function updateService(id, input) {
+export async function updateService(id, input, db = pool) {
   const { title, description, icon, image_url, is_active } = input;
-  const { rows } = await pool.query(
+  const { rows } = await db.query(
     `UPDATE services
      SET title = COALESCE($2::varchar, title),
          description = CASE WHEN $3::boolean THEN $4::text ELSE description END,

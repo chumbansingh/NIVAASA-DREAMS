@@ -1,3 +1,4 @@
+import { withActivityTransaction, recordLogin } from '../db/queries/activityQueries.js';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { randomBytes } from 'node:crypto';
@@ -21,7 +22,7 @@ export async function registerClient(input) {
   const password_hash = await bcrypt.hash(input.password, 12);
   let user;
   try {
-    user = await insertClient({ ...input, password_hash });
+    user = await withActivityTransaction(null, db => insertClient({ ...input, password_hash }, db));
   } catch (error) {
     if (error.code === '23505') throw new AppError(409, 'Email is already registered');
     throw error;
@@ -36,6 +37,7 @@ export async function loginClient({ email, password }) {
     throw new AppError(401, 'Invalid email or password');
   }
   const { password_hash, ...user } = record;
+  await recordLogin(user);
   return { user, token: issueToken(user) };
 }
 

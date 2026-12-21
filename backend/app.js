@@ -13,6 +13,7 @@ import appointmentRoutes from './routes/appointmentRoutes.js';
 import messageRoutes from './routes/messageRoutes.js';
 import dashboardRoutes from './routes/dashboardRoutes.js';
 import engineerRoutes from './routes/engineerRoutes.js';
+import { activityRoutes, notificationRoutes } from './routes/activityRoutes.js';
 
 const app = express();
 app.disable('x-powered-by');
@@ -51,6 +52,8 @@ app.use('/api/consultations', consultationRoutes);
 app.use('/api/appointments', appointmentRoutes);
 app.use('/api/messages', messageRoutes);
 app.use('/api/admin/dashboard', dashboardRoutes);
+app.use('/api/admin/activity', activityRoutes);
+app.use('/api/notifications', notificationRoutes);
 app.use(notFound);
 app.use(errorHandler);
 

@@ -1,7 +1,7 @@
 import pool from '../../config/db.js';
 
-export async function insertClient({ full_name, email, password_hash, phone }) {
-  const { rows } = await pool.query(
+export async function insertClient({ full_name, email, password_hash, phone }, db = pool) {
+  const { rows } = await db.query(
     `INSERT INTO users (full_name, email, password_hash, phone, role)
      VALUES ($1, $2, $3, $4, 'client')
      RETURNING id, full_name, email, phone, role, is_active, created_at`,
@@ -34,8 +34,8 @@ export async function findUserProfile(id, db = pool) {
   return rows[0] ?? null;
 }
 
-export async function updateUserProfile(id, { full_name, phone }) {
-  const { rows } = await pool.query(
+export async function updateUserProfile(id, { full_name, phone }, db = pool) {
+  const { rows } = await db.query(
     `UPDATE users
      SET full_name = COALESCE($2, full_name),
          phone = CASE WHEN $3::boolean THEN $4::varchar ELSE phone END

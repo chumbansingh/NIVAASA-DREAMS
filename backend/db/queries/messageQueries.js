@@ -1,7 +1,8 @@
 import pool from '../../config/db.js';
 
-export async function insertMessage({ name, email, phone, subject, message }) {
-  const { rows } = await pool.query(
+export async function insertMessage({ name, email, phone, subject, message }, db) {
+  if (!db) throw new Error('Message insertion requires a transaction connection');
+  const { rows } = await db.query(
     `INSERT INTO messages (name, email, phone, subject, message)
      VALUES ($1, $2, $3, $4, $5)
      RETURNING id, created_at`,
@@ -40,8 +41,8 @@ export async function findMessageById(id) {
   return rows[0] ?? null;
 }
 
-export async function setMessageRead(id, isRead) {
-  const { rows } = await pool.query(
+export async function setMessageRead(id, isRead, db = pool) {
+  const { rows } = await db.query(
     `UPDATE messages SET is_read = $2 WHERE id = $1
      RETURNING id, name, email, phone, subject, message, is_read, created_at, updated_at`,
     [id, isRead],
@@ -49,7 +50,7 @@ export async function setMessageRead(id, isRead) {
   return rows[0] ?? null;
 }
 
-export async function deleteMessage(id) {
-  const { rows } = await pool.query('DELETE FROM messages WHERE id = $1 RETURNING id', [id]);
+export async function deleteMessage(id, db = pool) {
+  const { rows } = await db.query('DELETE FROM messages WHERE id = $1 RETURNING id', [id]);
   return rows[0] ?? null;
 }

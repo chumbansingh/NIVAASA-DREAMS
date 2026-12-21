@@ -1,3 +1,4 @@
+import { setActivityActor } from '../db/queries/activityQueries.js';
 import { AppError } from '../utils/http.js';
 import * as queries from '../db/queries/consultationQueries.js';
 
@@ -30,6 +31,7 @@ export async function submitConsultation(input, user) {
     if (input.service_id && !await queries.lockActiveService(input.service_id, db)) {
       throw new AppError(400, 'Selected service is unavailable');
     }
+    await setActivityActor(db, account);
     return queries.insertConsultation(account?.id ?? null, input, db);
   });
 }
@@ -69,6 +71,7 @@ export async function changeConsultationStatus(id, status, actorId) {
     if (['completed', 'cancelled'].includes(status) && await queries.hasActiveAppointments(id, db)) {
       throw new AppError(409, 'Resolve active appointments before closing this consultation');
     }
+    await setActivityActor(db, actor);
     return queries.setConsultationStatus(id, status, db);
   });
 }

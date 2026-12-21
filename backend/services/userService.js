@@ -1,3 +1,4 @@
+import { setActivityActor, withActivityTransaction } from '../db/queries/activityQueries.js';
 import { AppError } from '../utils/http.js';
 import {
   findUserProfile,
@@ -16,7 +17,7 @@ export async function getOwnProfile(id) {
 }
 
 export async function editOwnProfile(id, input) {
-  const user = await updateUserProfile(id, input);
+  const user = await withActivityTransaction(id, db => updateUserProfile(id, input, db));
   if (!user) throw new AppError(401, 'Invalid or expired session');
   return user;
 }
@@ -54,6 +55,7 @@ export async function changeUserStatus(actorId, targetId, isActive) {
     if (!isActive && target.role === 'engineer' && await hasActiveEngineerAppointments(targetId, db)) {
       throw new AppError(409, 'Reassign or resolve active appointments before deactivating this engineer');
     }
+    await setActivityActor(db, actor);
     return setUserStatus(targetId, isActive, db);
   });
 }

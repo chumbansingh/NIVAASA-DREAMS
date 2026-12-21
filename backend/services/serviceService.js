@@ -1,3 +1,4 @@
+import { withActivityTransaction } from '../db/queries/activityQueries.js';
 import { AppError } from '../utils/http.js';
 import { listServices, findServiceById, insertService, updateService } from '../db/queries/serviceQueries.js';
 
@@ -26,16 +27,16 @@ export async function getService(id, activeOnly = true) {
   return service;
 }
 
-export function addService(input) {
-  return insertService(input);
+export function addService(input, actorId) {
+  return withActivityTransaction(actorId, db => insertService(input, db), 'admin');
 }
 
-export async function editService(id, input) {
-  const service = await updateService(id, input);
+export async function editService(id, input, actorId) {
+  const service = await withActivityTransaction(actorId, db => updateService(id, input, db), 'admin');
   if (!service) throw new AppError(404, 'Service not found');
   return service;
 }
 
-export function deactivateService(id) {
-  return editService(id, { is_active: false });
+export function deactivateService(id, actorId) {
+  return editService(id, { is_active: false }, actorId);
 }

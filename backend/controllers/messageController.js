@@ -15,9 +15,9 @@ export async function getMessageById(req, res) {
 
 export async function updateMessageRead(req, res) {
   return success(res, await messages.changeReadStatus(req.validated.params.id,
-    req.validated.body.is_read), 'Message read status updated');
+    req.validated.body.is_read, req.user.id), 'Message read status updated');
 }
 
 export async function deleteMessage(req, res) {
-  return success(res, await messages.removeMessage(req.validated.params.id), 'Message deleted');
+  return success(res, await messages.removeMessage(req.validated.params.id, req.user.id), 'Message deleted');
 }

@@ -1,9 +1,10 @@
+import { withActivityTransaction } from '../db/queries/activityQueries.js';
 import { AppError } from '../utils/http.js';
 import { insertMessage, listMessages, findMessageById, setMessageRead, deleteMessage }
   from '../db/queries/messageQueries.js';
 
 export function submitMessage(input) {
-  return insertMessage(input);
+  return withActivityTransaction(null, db => insertMessage(input, db));
 }
 
 export async function getMessages({ page, limit, search, status }) {
@@ -22,14 +23,14 @@ export async function getMessage(id) {
   return message;
 }
 
-export async function changeReadStatus(id, isRead) {
-  const message = await setMessageRead(id, isRead);
+export async function changeReadStatus(id, isRead, actorId) {
+  const message = await withActivityTransaction(actorId, db => setMessageRead(id, isRead, db), 'admin');
   if (!message) throw new AppError(404, 'Message not found');
   return message;
 }
 
-export async function removeMessage(id) {
-  const deleted = await deleteMessage(id);
+export async function removeMessage(id, actorId) {
+  const deleted = await withActivityTransaction(actorId, db => deleteMessage(id, db), 'admin');
   if (!deleted) throw new AppError(404, 'Message not found');
   return deleted;
 }
