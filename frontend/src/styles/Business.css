@@ -26,7 +26,7 @@
 .nd-catalog-card h2 { font-size:1.45rem; }
 .nd-catalog-card .nd-button { margin-top:auto; }
 .nd-preserve { white-space:pre-wrap; overflow-wrap:anywhere; }
-.nd-clamp { display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
+.nd-clamp { display:-webkit-box; -webkit-line-clamp:4; line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
 .nd-record-meta { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; width:100%; font-size:.8rem; color:var(--nd-muted); }
 .nd-status { display:inline-block; padding:4px 10px; font-size:.75rem; font-weight:650; border-radius:20px; text-transform:capitalize; background:#e8eef8; color:#234b83; }
 .nd-status--positive { background:#e4f4eb; color:#17653b; }
