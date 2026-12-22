@@ -1,11 +1,10 @@
 import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext.jsx';
-import { useAuth } from './context/useAuth.js';
 import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
-import { ActionLink, PageState, SectionHeading } from './components/UI.jsx';
+import { ActionLink, PageState } from './components/UI.jsx';
 import Home from './pages/Home.jsx';
 import About from './pages/About.jsx';
 import Services from './pages/Services.jsx';
@@ -16,11 +15,8 @@ import Consultation from './pages/Consultation.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import Profile from './pages/Profile.jsx';
-
-function Workspace({ role }) {
-  const { user } = useAuth();
-  return <main className="nd-section nd-container nd-workspace"><SectionHeading eyebrow={`${role.toUpperCase()} WORKSPACE`} title={`Welcome, ${user.full_name}.`} description="Your authenticated role is verified. The live management interface will be implemented in Phase 4C." /><div className="nd-expertise-card"><h3>Account access</h3><p>{user.email}</p><p>Role: {role}</p><ActionLink to="/">Return to homepage</ActionLink></div></main>;
-}
+import EngineerDashboard from './pages/EngineerDashboard.jsx';
+import AdminDashboard from './pages/AdminDashboard.jsx';
 
 function Layout() {
   const { pathname } = useLocation();
@@ -36,9 +32,9 @@ function Layout() {
     <Route path="/login" element={<Login />} />
     <Route path="/register" element={<Register />} />
     <Route path="/profile" element={<ProtectedRoute roles={['client']}><Profile /></ProtectedRoute>} />
-    <Route path="/engineer/dashboard" element={<ProtectedRoute roles={['engineer']}><Workspace role="Engineer" /></ProtectedRoute>} />
+    <Route path="/engineer/dashboard" element={<ProtectedRoute roles={['engineer']}><EngineerDashboard /></ProtectedRoute>} />
     <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
-    <Route path="/admin/*" element={<ProtectedRoute roles={['admin']}><Workspace role="Admin" /></ProtectedRoute>} />
+    <Route path="/admin/*" element={<ProtectedRoute roles={['admin']}><AdminDashboard /></ProtectedRoute>} />
     <Route path="*" element={<PageState title="Page not found" description="The requested page does not exist." action={<ActionLink to="/">Back to home</ActionLink>} />} />
   </Routes></div><Footer /></>;
 }
