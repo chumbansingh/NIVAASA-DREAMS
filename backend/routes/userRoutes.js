@@ -1,3 +1,6 @@
+import { resetPassword } from '../controllers/authController.js';
+import { adminPasswordResetSchema } from '../validators/authValidator.js';
+import { passwordResetLimiter } from '../middleware/rateLimitMiddleware.js';
 import { Router } from 'express';
 import {
   getProfile, updateProfile, listUsers, getUserById, updateUserStatus,
@@ -19,6 +22,7 @@ router.patch('/me', validate(updateProfileSchema), updateProfile);
 router.use(requireRole('admin'));
 router.get('/', validate(listUsersSchema, 'query'), listUsers);
 router.get('/:id', validate(idSchema, 'params'), getUserById);
+router.post('/:id/password-reset', passwordResetLimiter, validate(idSchema, 'params'), validate(adminPasswordResetSchema), resetPassword);
 router.patch('/:id/status', validate(idSchema, 'params'), validate(updateUserStatusSchema), updateUserStatus);
 
 export default router;

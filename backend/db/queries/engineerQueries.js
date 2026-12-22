@@ -2,8 +2,8 @@ import pool from '../../config/db.js';
 
 export async function insertEngineer(input, passwordHash, db) {
   const { rows: [account] } = await db.query(
-    `INSERT INTO users (full_name, email, password_hash, phone, role)
-     VALUES ($1, $2, $3, $4, 'engineer') RETURNING id`,
+    `INSERT INTO users (full_name, email, password_hash, phone, role, password_change_required, temporary_password_expires_at)
+     VALUES ($1, $2, $3, $4, 'engineer', TRUE, statement_timestamp() + interval '24 hours') RETURNING id`,
     [input.full_name, input.email, passwordHash, input.phone ?? null],
   );
   await db.query(

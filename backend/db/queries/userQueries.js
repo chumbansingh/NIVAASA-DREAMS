@@ -12,7 +12,8 @@ export async function insertClient({ full_name, email, password_hash, phone }, d
 
 export async function findUserForLogin(email) {
   const { rows } = await pool.query(
-    `SELECT id, full_name, email, phone, role, is_active, created_at, password_hash
+    `SELECT id, full_name, email, phone, role, is_active, created_at, password_hash, credential_version, password_change_required,
+       COALESCE(temporary_password_expires_at > statement_timestamp(), TRUE) AS credential_valid
      FROM users WHERE email = $1`, [email],
   );
   return rows[0] ?? null;
@@ -20,7 +21,9 @@ export async function findUserForLogin(email) {
 
 export async function findUserById(id) {
   const { rows } = await pool.query(
-    `SELECT id, full_name, email, phone, role, is_active, created_at
+    `SELECT id, full_name, email, phone, role, is_active, created_at,
+       credential_version, password_change_required,
+       COALESCE(temporary_password_expires_at > statement_timestamp(), TRUE) AS credential_valid
      FROM users WHERE id = $1`, [id],
   );
   return rows[0] ?? null;

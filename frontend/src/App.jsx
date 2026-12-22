@@ -18,6 +18,7 @@ const Contact = lazy(() => import('./pages/Contact.jsx'));
 const Consultation = lazy(() => import('./pages/Consultation.jsx'));
 const Login = lazy(() => import('./pages/Login.jsx'));
 const Register = lazy(() => import('./pages/Register.jsx'));
+const ChangePassword = lazy(() => import('./pages/ChangePassword.jsx'));
 const Profile = lazy(() => import('./pages/Profile.jsx'));
 const EngineerDashboard = lazy(() => import('./pages/EngineerDashboard.jsx'));
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard.jsx'));
@@ -49,6 +50,7 @@ function Layout() {
       <Route path="/consultation" element={<Consultation />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/change-password" element={<ProtectedRoute allowPasswordChange><ChangePassword /></ProtectedRoute>} />
       <Route path="/profile" element={<ProtectedRoute roles={['client']}><Profile /></ProtectedRoute>} />
       <Route path="/engineer/dashboard" element={<ProtectedRoute roles={['engineer']}><EngineerDashboard /></ProtectedRoute>} />
       <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />

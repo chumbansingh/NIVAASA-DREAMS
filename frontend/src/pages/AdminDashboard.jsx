@@ -1,3 +1,4 @@
+import AccountRecovery from '../components/AccountRecovery.jsx';
 import { useState } from 'react';
 import { staff, activeEngineers, servicePayload, projectPayload, engineerPayload, professionalPayload, appointmentPayload, slotPayload, nepalInput, appointmentActions } from '../services/staffApi.js';
 import { nepalTime, appointmentLabel } from '../services/businessApi.js';
@@ -113,11 +114,11 @@ function Users() {
   const [id, setId] = useState(null);
   return id ? <Detail id={id} loader={staff.user} onClose={() => setId(null)}>{({
       user: row
-    }, reload) => <><h3>{row.full_name}</h3><Info items={[["Email", row.email], ["Phone", row.phone], ["Role", row.role], ["Status", row.is_active ? 'Active' : 'Inactive'], ["Registered", nepalTime(row.created_at)]]} /><AccountStatus row={row} onSaved={reload} /></>}</Detail> : <Listing title="User accounts" loader={staff.users} recordKey="users" filters={[...accountFilters, filter('role', 'Role', ['client', 'engineer', 'admin'])]} renderRow={row => <Record key={row.id} row={row} title={row.full_name} subtitle={`${row.role} · ${row.email}`} status={row.is_active ? 'active' : 'inactive'} onOpen={setId} />} />;
+    }, reload) => <><h3>{row.full_name}</h3><Info items={[["Email", row.email], ["Phone", row.phone], ["Role", row.role], ["Status", row.is_active ? 'Active' : 'Inactive'], ["Registered", nepalTime(row.created_at)]]} /><AccountStatus row={row} onSaved={reload} /><AccountRecovery key={row.id} row={row}/></>}</Detail> : <Listing title="User accounts" loader={staff.users} recordKey="users" filters={[...accountFilters, filter('role', 'Role', ['client', 'engineer', 'admin'])]} renderRow={row => <Record key={row.id} row={row} title={row.full_name} subtitle={`${row.role} · ${row.email}`} status={row.is_active ? 'active' : 'inactive'} onOpen={setId} />} />;
 }
 function Engineers() {
   const [view, setView] = useState(null);
-  if (view === 'new') return <section className="nd-portal-panel"><h2>New engineer account</h2><p>Set an initial strong password and deliver it securely to the staff member. The password-change workflow is still pending.</p><Editor title="Account and professional information" initial={{}} fields={[field('full_name', 'Full name', 100, {
+  if (view === 'new') return <section className="nd-portal-panel"><h2>New engineer account</h2><p>Set a unique initial strong password and deliver it directly to the verified staff member. It expires after 24 hours; the engineer must change it before using the workspace.</p><Editor title="Account and professional information" initial={{}} fields={[field('full_name', 'Full name', 100, {
       required: true
     }), field('email', 'Email', 150, {
       required: true,
@@ -131,7 +132,7 @@ function Engineers() {
     }), ...professionalFields]} onSubmit={v => staff.createEngineer(engineerPayload(v))} onSaved={() => setView(null)} onCancel={() => setView(null)} submitLabel="Create engineer" /></section>;
   if (view) return <Detail key={view} id={view} loader={staff.engineer} onClose={() => setView(null)}>{({
       engineer: row
-    }, reload) => <><h3>{row.full_name}</h3><Info items={[["Email", row.email], ["Phone", row.phone], ["Status", row.is_active ? 'Active' : 'Inactive']]} /><Editor title="Professional profile" initial={row} fields={professionalFields} onSubmit={v => staff.updateEngineer(row.id, professionalPayload(v))} onSaved={reload} /><AccountStatus row={row} onSaved={reload} /></>}</Detail>;
+    }, reload) => <><h3>{row.full_name}</h3><Info items={[["Email", row.email], ["Phone", row.phone], ["Status", row.is_active ? 'Active' : 'Inactive']]} /><Editor title="Professional profile" initial={row} fields={professionalFields} onSubmit={v => staff.updateEngineer(row.id, professionalPayload(v))} onSaved={reload} /><AccountStatus row={row} onSaved={reload} /><AccountRecovery key={row.id} row={row}/></>}</Detail>;
   return <Listing title="Engineering team" description="Create and manage professional accounts." loader={staff.engineers} recordKey="engineers" filters={accountFilters} create={<button className="nd-button" onClick={() => setView('new')}>Add engineer</button>} renderRow={row => <Record key={row.id} row={row} title={row.full_name} subtitle={`${row.discipline} · ${row.designation || 'Engineer'}`} status={row.is_active ? 'active' : 'inactive'} onOpen={setView} />} />;
 }
 const catalog = {

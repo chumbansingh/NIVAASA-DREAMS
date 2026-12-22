@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/useAuth.js';
 import { useRemote } from '../hooks/useRemote.js';
 import { Field, FormError, RemoteState, Pagination, Status } from './BusinessUI.jsx';
@@ -196,5 +197,5 @@ export function AccountPanel() {
         }]} onSubmit={v => business.updateProfile({
           full_name: v.full_name.trim(),
           phone: v.phone.trim() || null
-        })} onSaved={data => updateUser(data.user)} /></>}</RemoteState></section>;
+        })} onSaved={data => updateUser(data.user)} /><Link className="nd-button nd-button--outline" to="/change-password">Change password</Link></>}</RemoteState></section>;
 }

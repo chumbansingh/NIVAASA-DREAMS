@@ -206,3 +206,9 @@ body { background: var(--nd-paper); color: var(--nd-ink); font-family: inherit; 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Credential forms: keep fieldsets visually integrated with existing form styles. */
+.nd-security-fields { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 16px; }
+.nd-security-panel { margin-top: 1rem; }
+.nd-security-check { display: flex; align-items: flex-start; gap: 10px; line-height: 1.5; }
+.nd-security-check input[type="checkbox"] { width: 20px; height: 20px; flex: 0 0 20px; margin-top: 2px; }

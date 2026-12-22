@@ -1,6 +1,7 @@
 import { env } from '../config/env.js';
 import { authenticateSession } from '../services/authService.js';
 import { AppError } from '../utils/http.js';
+import { requireBusinessAccess } from '../utils/credentialPolicy.js';
 
 export const sessionCookieName = env.production ? '__Host-nivaasa_session' : 'nivaasa_session';
 export const sessionCookieOptions = Object.freeze({
@@ -15,11 +16,20 @@ function readSessionCookie(req) {
   return /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(token) ? token : null;
 }
 
-export async function protect(req, res, next) {
+export async function protectForPasswordChange(req, res, next) {
   const token = readSessionCookie(req);
   if (!token) throw new AppError(401, 'Authentication required');
-  req.user = await authenticateSession(token);
+  const { user, version } = await authenticateSession(token);
+  req.user = user;
+  req.credentialVersion = version;
   next();
+}
+
+export async function protect(req, res, next) {
+  return protectForPasswordChange(req, res, () => {
+    requireBusinessAccess(req.user);
+    next();
+  });
 }
 
 export async function optionalProtect(req, res, next) {

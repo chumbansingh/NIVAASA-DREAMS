@@ -12,3 +12,10 @@ export const registerSchema = z.object({
 }).strict();
 
 export const loginSchema = z.object({ email, password }).strict();
+
+export const passwordChangeSchema = z.object({
+  current_password: password,
+  new_password: password.refine(value => Array.from(value).length >= 12, 'Password must contain at least 12 characters'),
+}).strict().refine(value => value.current_password !== value.new_password, { path: ['new_password'], message: 'Choose a different password' });
+
+export const adminPasswordResetSchema = z.object({ admin_password: password }).strict();

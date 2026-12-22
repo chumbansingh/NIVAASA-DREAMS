@@ -16,3 +16,6 @@ export const registerLimiter = createLimiter(5);
 export const consultationLimiter = createLimiter(20);
 
 export const messageLimiter = createLimiter(20);
+
+export const passwordChangeLimiter = createLimiter(5);
+export const passwordResetLimiter = createLimiter(5);

@@ -16,6 +16,7 @@ const { default: app } = await import('../app.js');
 const { default: bcrypt } = await import('bcrypt');
 const prefix = `phase3h-${randomUUID()}`;
 const password = 'Phase3H-test-only-password!';
+const engineerPassword = 'Phase5A-new-engineer-password!';
 const root = '/api/engineers';
 
 test('Phase 3H engineer onboarding, profiles and authorization', async t => {
@@ -48,8 +49,8 @@ test('Phase 3H engineer onboarding, profiles and authorization', async t => {
       assert.equal(result.body.success, status < 400);
       return result.body.data;
     }
-    async function login(email) {
-      const result = await request('/api/auth/login', { method: 'POST', body: { email, password } });
+    async function login(email, suppliedPassword = password) {
+      const result = await request('/api/auth/login', { method: 'POST', body: { email, password: suppliedPassword } });
       const data = expect(result, 200);
       return { cookie: result.response.headers.get('set-cookie').split(';')[0], user: data.user };
     }
@@ -100,6 +101,12 @@ test('Phase 3H engineer onboarding, profiles and authorization', async t => {
       engineerCookie = session.cookie;
       assert.equal(session.user.role, 'engineer');
       assert.equal(expect(await request('/api/auth/me', { cookie: engineerCookie }), 200).user.role, 'engineer');
+      assert.equal(session.user.password_change_required, true);
+      expect(await request(`${root}/me`, { cookie: engineerCookie }), 403);
+      expect(await request('/api/auth/password', { method: 'PATCH', cookie: engineerCookie,
+        body: { current_password: password, new_password: engineerPassword } }), 200);
+      expect(await request('/api/auth/me', { cookie: engineerCookie }), 401);
+      engineerCookie = (await login(engineer.email, engineerPassword)).cookie;
     });
 
     await t.test('engineer sees own profile but not other accounts or admin APIs', async () => {
@@ -141,13 +148,13 @@ test('Phase 3H engineer onboarding, profiles and authorization', async t => {
       await assert.rejects(pool.query('UPDATE users SET role = $2 WHERE id = $1', [engineer.id, 'client']), { code: '23503' });
       expect(await accountStatus(engineer.id, false), 200);
       expect(await request(`${root}/me`, { cookie: engineerCookie }), 401);
-      expect(await request('/api/auth/login', { method: 'POST', body: { email: engineer.email, password } }), 401);
+      expect(await request('/api/auth/login', { method: 'POST', body: { email: engineer.email, password: engineerPassword } }), 401);
       const inactive = expect(await request(`${root}?search=${encodeURIComponent(prefix)}&status=inactive`, { cookie: adminCookie }), 200);
       assert.equal(inactive.pagination.total, 1);
       const counts = expect(await request('/api/admin/dashboard', { cookie: adminCookie }), 200).summary.users;
       assert.equal(counts.active_engineers, before.active_engineers);
       expect(await accountStatus(engineer.id, true), 200);
-      const fresh = await login(engineer.email);
+      const fresh = await login(engineer.email, engineerPassword);
       expect(await request(`${root}/me`, { cookie: fresh.cookie }), 200);
     });
   } finally {

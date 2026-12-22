@@ -1,3 +1,4 @@
+import { changePassword, resetAccountPassword } from '../services/credentialService.js';
 import { env } from '../config/env.js';
 import { sessionCookieName, sessionCookieOptions } from '../middleware/authMiddleware.js';
 import { registerClient, loginClient } from '../services/authService.js';
@@ -26,4 +27,15 @@ export function logout(req, res) {
 
 export function getMe(req, res) {
   return success(res, { user: req.user }, 'Current user retrieved');
+}
+
+export async function updatePassword(req, res) {
+  await changePassword(req.user.id, req.credentialVersion, req.validated.body);
+  res.clearCookie(sessionCookieName, sessionCookieOptions);
+  return success(res, null, 'Password changed. Sign in again.');
+}
+
+export async function resetPassword(req, res) {
+  const data = await resetAccountPassword(req.user.id, req.credentialVersion, req.validated.params.id, req.validated.body);
+  return success(res, data, 'Temporary password issued');
 }

@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken';
 import { randomBytes } from 'node:crypto';
 import { env } from '../config/env.js';
 import { AppError } from '../utils/http.js';
+import { requireCurrentCredential, safeSessionUser } from '../utils/credentialPolicy.js';
 import { insertClient, findUserForLogin, findUserById } from '../db/queries/userQueries.js';
 
 const secret = Buffer.from(env.JWT_SECRET, 'hex');
@@ -11,8 +12,8 @@ const issuer = 'nivaasa-api';
 const audience = 'nivaasa-web';
 const dummyHash = await bcrypt.hash(randomBytes(32).toString('hex'), 12);
 
-function issueToken(user) {
-  return jwt.sign({}, secret, {
+function issueToken(user, version = 0) {
+  return jwt.sign({ cv: version }, secret, {
     algorithm: 'HS256', issuer, audience,
     subject: String(user.id), expiresIn: env.jwtSeconds,
   });
@@ -27,18 +28,18 @@ export async function registerClient(input) {
     if (error.code === '23505') throw new AppError(409, 'Email is already registered');
     throw error;
   }
-  return { user, token: issueToken(user) };
+  return { user: safeSessionUser(user), token: issueToken(user) };
 }
 
 export async function loginClient({ email, password }) {
   const record = await findUserForLogin(email);
   const matches = await bcrypt.compare(password, record?.password_hash ?? dummyHash);
-  if (!record || !matches || !record.is_active) {
+  if (!record || !matches || !record.is_active || !record.credential_valid) {
     throw new AppError(401, 'Invalid email or password');
   }
-  const { password_hash, ...user } = record;
+  const user = safeSessionUser(record);
   await recordLogin(user);
-  return { user, token: issueToken(user) };
+  return { user, token: issueToken(user, record.credential_version) };
 }
 
 export async function authenticateSession(token) {
@@ -48,11 +49,11 @@ export async function authenticateSession(token) {
   } catch {
     throw new AppError(401, 'Invalid or expired session');
   }
-  if (typeof payload !== 'object' || !payload || !Number.isInteger(payload.exp) ||
+  if (typeof payload !== 'object' || !payload || !Number.isInteger(payload.exp) || !Number.isInteger(payload.cv) || payload.cv < 0 ||
       typeof payload.sub !== 'string' || !/^[1-9]\d{0,9}$/.test(payload.sub) || Number(payload.sub) > 2147483647) {
     throw new AppError(401, 'Invalid session');
   }
-  const user = await findUserById(Number(payload.sub));
-  if (!user?.is_active) throw new AppError(401, 'Invalid or expired session');
-  return user;
+  const record = await findUserById(Number(payload.sub));
+  requireCurrentCredential(record, payload.cv);
+  return { user: safeSessionUser(record), version: record.credential_version };
 }
