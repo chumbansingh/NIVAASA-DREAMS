@@ -31,7 +31,7 @@ export default function AuthForm({ registration = false }) {
     finally { setBusy(false); }
   }
 
-  return <main className="nd-auth"><aside className="nd-auth-aside"><img src="/brand/architecture.webp" alt="" /><div><span className="nd-eyebrow nd-eyebrow--light">YOUR NIVAASA WORKSPACE</span><h2>Good projects<br />begin together.</h2><p>One account. A dedicated workspace for your role.</p></div></aside>
+  return <main className="nd-auth"><aside className="nd-auth-aside"><img src="/brand/architecture.webp" srcSet="/brand/architecture-640.webp 640w, /brand/architecture-960.webp 960w, /brand/architecture.webp 1800w" sizes="(max-width: 820px) 100vw, 40vw" alt="" width="1800" height="910" /><div><span className="nd-eyebrow nd-eyebrow--light">YOUR NIVAASA WORKSPACE</span><h2>Good projects<br />begin together.</h2><p>One account. A dedicated workspace for your role.</p></div></aside>
     <div className="nd-auth-panel"><form onSubmit={submit} className="nd-auth-form"><span className="nd-eyebrow">{registration ? 'CLIENT REGISTRATION' : 'WELCOME BACK'}</span><h1>{registration ? 'Create an account.' : 'Sign in.'}</h1><p>{registration ? 'Create your client account to track enquiries and appointments.' : 'Clients, engineers and administrators use the same secure sign-in.'}</p>
       {error && <p className="nd-form-error" role="alert">{error}</p>}
       {registration && <label>Full name<input required name="full_name" autoComplete="name" value={form.full_name} maxLength={100} onChange={update} /></label>}

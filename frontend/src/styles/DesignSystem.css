@@ -186,3 +186,23 @@ body { background: var(--nd-paper); color: var(--nd-ink); font-family: inherit; 
   .nd-button:hover:not(:disabled) { transform: none; }
   .nd-spinner { animation: none; }
 }
+
+/* Final accessibility and small-screen refinements. */
+.nd-page-body:focus { outline: none; }
+.nd-page-body { overflow-wrap: anywhere; }
+.nd-recovery-actions { justify-content: center; }
+.nd-password button, .nd-footer-bottom button { min-height: 44px; }
+.nd-data-state .nd-spinner { flex: 0 0 auto; }
+@media (max-width: 820px) {
+  .nd-nav-links > a { min-height: 44px; }
+  .nd-nav-actions > a, .nd-nav-actions > button { min-height: 44px; display: inline-flex; align-items: center; }
+}
+@media (max-width: 380px) {
+  .nd-nav { gap: 8px; }
+  .nd-brand { gap: 8px; }
+  .nd-brand span { font-size: .64rem; padding-left: 7px; }
+  .nd-menu-toggle { padding-inline: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

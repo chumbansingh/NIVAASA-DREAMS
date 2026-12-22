@@ -13,5 +13,5 @@ export function SectionHeading({ eyebrow, title, description }) {
 }
 
 export function PageState({ title, description, loading = false, action }) {
-  return <section className="nd-state nd-container" role={loading ? 'status' : undefined}>{loading && <span className="nd-spinner" aria-hidden="true" />}<h1>{title}</h1>{description && <p>{description}</p>}{action}</section>;
+  return <main className="nd-state nd-container" role={loading ? 'status' : undefined}>{loading && <span className="nd-spinner" aria-hidden="true" />}<h1>{title}</h1>{description && <p>{description}</p>}{action}</main>;
 }
