@@ -2,6 +2,8 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import { env } from './config/env.js';
+import pool from './config/db.js';
+import { configureDeployment, apiTransportGuard, readinessHandler } from './config/deployment.js';
 import { AppError, success } from './utils/http.js';
 import { notFound, errorHandler } from './middleware/errorMiddleware.js';
 import authRoutes from './routes/authRoutes.js';
@@ -16,12 +18,14 @@ import engineerRoutes from './routes/engineerRoutes.js';
 import { activityRoutes, notificationRoutes } from './routes/activityRoutes.js';
 
 const app = express();
+configureDeployment(app, env.production);
 app.disable('x-powered-by');
 app.use(helmet());
 app.use('/api', (req, res, next) => {
   res.set('Cache-Control', 'no-store');
   next();
 });
+app.use('/api', apiTransportGuard(env.production, (status, message) => new AppError(status, message)));
 app.use(cors({
   origin(origin, callback) {
     if (!origin) return callback(null, false);
@@ -43,6 +47,7 @@ app.use('/api', (req, res, next) => {
 app.use(express.json({ limit: '100kb' }));
 
 app.get('/api/health', (req, res) => success(res, { status: 'ok' }, 'Nivaasa Dreams API is running'));
+app.get('/api/ready', readinessHandler(pool, success, (status, message) => new AppError(status, message)));
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/engineers', engineerRoutes);

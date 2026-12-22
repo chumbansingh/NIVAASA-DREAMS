@@ -1,0 +1,65 @@
+# Include from nginx http context (e.g. /etc/nginx/conf.d/nivaasa.conf).
+# Replace ALL nivaasa.example.invalid occurrences with the confirmed public domain.
+# Install a valid certificate before enabling the TLS server. Not a CDN/proxy-chain config.
+map $request_uri $nivaasa_robots {
+    default "";
+    ~*^/(api|admin|engineer|profile|login|register|change-password)(/|[?]|$) "noindex, nofollow";
+}
+# No query strings, cookies or request bodies in access logs.
+log_format nivaasa_safe '$time_iso8601 $request_method $status $request_time';
+server {
+    listen 80;
+    server_name nivaasa.example.invalid;
+    return 308 https://nivaasa.example.invalid$request_uri;
+}
+server {
+    listen 443 ssl;
+    server_name nivaasa.example.invalid;
+    ssl_certificate /etc/letsencrypt/live/nivaasa.example.invalid/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/nivaasa.example.invalid/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    root /srv/nivaasa/frontend/dist;
+    index index.html;
+    server_tokens off;
+    access_log /var/log/nginx/nivaasa-access.log nivaasa_safe;
+    error_log /var/log/nginx/nivaasa-error.log warn;
+    client_max_body_size 100k;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+    add_header X-Robots-Tag $nivaasa_robots always;
+    # CSP accommodates external HTTPS portfolio images and inline React styles; scripts remain same-origin.
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'" always;
+    location = /api { return 404; }
+    location ^~ /api/ {
+        proxy_pass http://127.0.0.1:5000;
+        proxy_http_version 1.1;
+        # Overwrite, do not append client-supplied forwarded headers.
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header Forwarded "";
+        proxy_set_header Connection "";
+        proxy_connect_timeout 5s;
+        proxy_read_timeout 20s;
+        proxy_send_timeout 20s;
+        proxy_cache off;
+        proxy_next_upstream off;
+        # Avoid duplicate proxy-level security headers from Helmet.
+        proxy_hide_header X-Frame-Options;
+        proxy_hide_header X-Content-Type-Options;
+        proxy_hide_header Referrer-Policy;
+        proxy_hide_header Strict-Transport-Security;
+        proxy_hide_header Content-Security-Policy;
+    }
+    location ^~ /assets/ { try_files $uri =404; expires 1y; }
+    location ^~ /brand/ { try_files $uri =404; expires 1h; }
+    location ^~ /images/ { try_files $uri =404; expires 1h; }
+    location ~ /\. { deny all; }
+    location = /index.html { expires -1; try_files $uri =404; }
+    location / { expires -1; try_files $uri $uri/ /index.html; }
+}

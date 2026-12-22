@@ -1,6 +1,8 @@
 import app from './app.js';
 import pool from './config/db.js';
 import { env } from './config/env.js';
+import { listenHost, validateProductionDatabase } from './config/deployment.js';
+import { checkSchema } from './config/schemaCheck.js';
 
 let server;
 let stopping = false;
@@ -25,9 +27,11 @@ async function shutdown(exitCode = 0) {
 }
 
 try {
+  validateProductionDatabase(env);
   await pool.query('SELECT 1');
+  if (env.production) await checkSchema(pool);
   console.log('PostgreSQL connected');
-  server = app.listen(env.PORT, () => console.log(`Server running on port ${env.PORT}`));
+  server = app.listen(env.PORT, listenHost(env.production), () => console.log(`Server running on port ${env.PORT}`));
   server.requestTimeout = 15000;
   server.on('error', error => {
     console.error('Server error:', error.code || error.name);
@@ -36,6 +40,6 @@ try {
   process.once('SIGINT', () => void shutdown());
   process.once('SIGTERM', () => void shutdown());
 } catch (error) {
-  console.error('Startup failed:', error.code || error.name);
+  console.error('Startup failed:', error.code === 'SCHEMA_PREREQUISITES_MISSING' ? error.message : error.code || error.name);
   await shutdown(1);
 }
