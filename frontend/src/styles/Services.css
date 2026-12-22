@@ -1,4 +1,3 @@
-
 /* =================================
    SERVICES PAGE - NIVAASA DREAMS
 ================================= */
@@ -56,7 +55,7 @@
   position: relative;
   background:
     linear-gradient(90deg, rgba(24, 32, 27, 0.92), rgba(24, 32, 27, 0.35)),
-    url("/images/22.png") center/cover no-repeat;
+    url("/images/about-construction.jpg") center/cover no-repeat;
 }
 
 .services-hero-content {

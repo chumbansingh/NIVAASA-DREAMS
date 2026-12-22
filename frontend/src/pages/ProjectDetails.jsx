@@ -1,4 +1,3 @@
-
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight, MapPin } from "lucide-react";
 import { motion } from "framer-motion";
@@ -9,7 +8,7 @@ const projects = [
     name: "Modern Residential House",
     category: "Residential",
     location: "Nepal",
-    image: "/images/project-1.jpg",
+    image: "/brand/design-study.webp",
     description: "A thoughtfully designed contemporary residential space.",
     details: "This residential concept focuses on functional planning, comfortable spaces and a modern architectural appearance.",
   },
@@ -18,7 +17,7 @@ const projects = [
     name: "Contemporary Family Residence",
     category: "Residential",
     location: "Nepal",
-    image: "/images/project-2.jpg",
+    image: "/brand/architecture.webp",
     description: "A modern home combining comfort and functionality.",
     details: "A family-oriented design concept with attention to space, natural light and everyday comfort.",
   },
@@ -27,7 +26,7 @@ const projects = [
     name: "Commercial Building",
     category: "Commercial",
     location: "Nepal",
-    image: "/images/project-3.jpg",
+    image: "/brand/architecture.webp",
     description: "A practical and modern commercial development.",
     details: "A commercial development concept designed around functionality and efficient space utilization.",
   },
@@ -36,7 +35,7 @@ const projects = [
     name: "Interior Design Project",
     category: "Interior",
     location: "Nepal",
-    image: "/images/project-4.jpg",
+    image: "/brand/site-engineering.webp",
     description: "An elegant interior with thoughtful detailing.",
     details: "An interior concept combining visual appeal, practical layouts and carefully selected finishes.",
   },

@@ -1,6 +1,4 @@
-
 import { useEffect, useState } from "react";
-import { useInView } from "framer-motion";
 
 const Counter = ({ end = 100, duration = 2, suffix = "+" }) => {
   const [count, setCount] = useState(0);

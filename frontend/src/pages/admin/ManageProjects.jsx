@@ -1,5 +1,4 @@
-
-import React, { useState } from "react";
+import { useState } from "react";
 
 const ManageProjects = () => {
   const [projects, setProjects] = useState([

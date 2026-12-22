@@ -1,129 +1,38 @@
-import { useState, useEffect } from "react";
-import { Link, NavLink } from "react-router-dom";
-import { Menu, X, ArrowUpRight } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/useAuth.js';
+import { dashboardPath } from '../context/roleRoutes.js';
+import { Arrow } from './UI.jsx';
 
-const Navbar = () => {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+const links = [['Home','/'], ['About','/about'], ['Services','/services'], ['Projects','/projects'], ['Contact','/contact']];
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 40);
-    };
-
-    window.addEventListener("scroll", handleScroll);
-
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  const navLinks = [
-    { name: "Home", path: "/" },
-    { name: "About Us", path: "/about" },
-    { name: "Services", path: "/services" },
-    { name: "Projects", path: "/projects" },
-    { name: "Contact", path: "/contact" },
-  ];
-
-  const closeMenu = () => setMenuOpen(false);
-
-  return (
-    <motion.header
-      initial={{ y: -80, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.7 }}
-      className={`site-navbar ${scrolled ? "navbar-scrolled" : ""}`}
-    >
-      <nav className="navbar-container">
-
-        {/* Company Logo */}
-        <Link to="/" className="navbar-logo" onClick={closeMenu}>
-          <span className="logo-main">NIVAASA</span>
-          <span className="logo-sub">DREAMS</span>
-        </Link>
-
-        {/* Desktop Navigation */}
-        <div className="navbar-links">
-          {navLinks.map((link) => (
-            <NavLink
-              key={link.name}
-              to={link.path}
-              end={link.path === "/"}
-              className={({ isActive }) =>
-                `navbar-link ${isActive ? "active" : ""}`
-              }
-            >
-              {link.name}
-            </NavLink>
-          ))}
+export default function Navbar() {
+  const [menu, setMenu] = useState({ key: '', open: false });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { user, loading, logout } = useAuth();
+  const open = menu.key === location.key && menu.open;
+  const close = () => setMenu({ key: location.key, open: false });
+  async function signOut() {
+    setBusy(true); setError('');
+    try { await logout(); close(); navigate('/', { replace: true }); }
+    catch (error) { setError(error.message); }
+    finally { setBusy(false); }
+  }
+  return <header className="nd-header">
+    <div className="nd-nav nd-container">
+      <Link className="nd-brand" to="/" onClick={close} aria-label="Nivaasa Dreams home"><img src="/brand/nivaasa-logo.webp" alt="Nivaasa Dreams" width="76" height="76" /><span>Architecture<br />&amp; engineering</span></Link>
+      <button type="button" className="nd-menu-toggle" aria-label={open ? 'Close navigation' : 'Open navigation'} aria-expanded={open} aria-controls="nd-navigation" onClick={() => setMenu({ key: location.key, open: !open })}>{open ? 'Close ×' : 'Menu ☰'}</button>
+      <nav id="nd-navigation" aria-label="Main navigation" className={`nd-nav-links${open ? ' is-open' : ''}`} onKeyDown={event => { if (event.key === 'Escape') close(); }}>
+        {links.map(([name, path]) => <NavLink end={path === '/'} key={path} to={path} onClick={close}>{name}</NavLink>)}
+        <div className="nd-nav-actions">
+          {loading ? <span className="nd-nav-status">Checking session…</span> : user ? <><Link to={dashboardPath(user.role)} onClick={close}>My workspace</Link><button className="nd-text-button" onClick={signOut} disabled={busy}>{busy ? 'Signing out…' : 'Sign out'}</button></> : <Link to="/login" onClick={close}>Sign in</Link>}
+          <Link className="nd-button nd-button--primary" to="/consultation" onClick={close}>Consult us <Arrow diagonal /></Link>
         </div>
-
-        {/* Contact Button */}
-        <Link to="/contact" className="navbar-contact">
-          Get In Touch
-          <ArrowUpRight size={17} />
-        </Link>
-
-        {/* Mobile Menu Button */}
-        <button
-          className="menu-toggle"
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          aria-expanded={menuOpen}
-        >
-          {menuOpen ? <X size={27} /> : <Menu size={27} />}
-        </button>
-
       </nav>
-
-      {/* Mobile Navigation */}
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.div
-            className="mobile-menu"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3 }}
-          >
-            <div className="mobile-menu-content">
-
-              {navLinks.map((link, index) => (
-                <motion.div
-                  key={link.name}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: index * 0.08 }}
-                >
-                  <NavLink
-                    to={link.path}
-                    end={link.path === "/"}
-                    onClick={closeMenu}
-                    className={({ isActive }) =>
-                      `mobile-nav-link ${isActive ? "active" : ""}`
-                    }
-                  >
-                    {link.name}
-                  </NavLink>
-                </motion.div>
-              ))}
-
-              <Link
-                to="/contact"
-                onClick={closeMenu}
-                className="mobile-contact"
-              >
-                Get In Touch
-                <ArrowUpRight size={18} />
-              </Link>
-
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-    </motion.header>
-  );
-};
-
-export default Navbar; 
+    </div>
+    {error && <p role="alert" className="nd-nav-error nd-container">{error}</p>}
+  </header>;
+}

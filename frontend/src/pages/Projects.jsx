@@ -1,4 +1,3 @@
-
 import { motion } from "framer-motion";
 import { ArrowUpRight, Building2 } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -10,7 +9,7 @@ const projects = [
     name: "Modern Residential House",
     category: "Residential",
     location: "Nepal",
-    image: "/images/project-1.jpg",
+    image: "/brand/design-study.webp",
     description: "A thoughtfully designed contemporary residential space.",
   },
   {
@@ -18,7 +17,7 @@ const projects = [
     name: "Contemporary Family Residence",
     category: "Residential",
     location: "Nepal",
-    image: "/images/project-2.jpg",
+    image: "/brand/architecture.webp",
     description: "A modern home combining comfort and functionality.",
   },
   {
@@ -26,7 +25,7 @@ const projects = [
     name: "Commercial Building",
     category: "Commercial",
     location: "Nepal",
-    image: "/images/project-3.jpg",
+    image: "/brand/architecture.webp",
     description: "A practical and modern commercial development.",
   },
   {
@@ -34,7 +33,7 @@ const projects = [
     name: "Interior Design Project",
     category: "Interior",
     location: "Nepal",
-    image: "/images/project-4.jpg",
+    image: "/brand/site-engineering.webp",
     description: "An elegant interior with thoughtful detailing.",
   },
 ];

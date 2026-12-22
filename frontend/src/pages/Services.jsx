@@ -1,4 +1,3 @@
-
 import { motion } from "framer-motion";
 import {
   Building2,
@@ -9,7 +8,6 @@ import {
   Lightbulb,
   CheckCircle2,
   ArrowUpRight,
-  Ruler,
   ShieldCheck,
 } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -23,7 +21,7 @@ const Services = () => {
       title: "Architecture & Planning",
       description:
         "Thoughtful architectural planning and creative design solutions that balance aesthetics, functionality and practicality.",
-      image: "/images/service-architecture.jpg",
+      image: "/images/service-architecture.jpg.jpg",
     },
     {
       number: "02",
@@ -31,7 +29,7 @@ const Services = () => {
       title: "Building Construction",
       description:
         "Construction solutions focused on quality workmanship, reliable execution and attention to structural details.",
-      image: "/images/service-construction.jpg",
+      image: "/images/service-construction.jpg.jpg",
     },
     {
       number: "03",
@@ -39,7 +37,7 @@ const Services = () => {
       title: "Interior Design",
       description:
         "Beautiful and functional interior spaces designed to reflect your personality, lifestyle and vision.",
-      image: "/images/service-interior.jpg",
+      image: "/images/service-interior.jpg.jpg",
     },
     {
       number: "04",
@@ -47,7 +45,7 @@ const Services = () => {
       title: "Project Management",
       description:
         "Organized project coordination, planning and monitoring to help projects progress efficiently.",
-      image: "/images/service-management.jpg",
+      image: "/images/service-management.jpg.png",
     },
 
       ];
@@ -141,7 +139,7 @@ const Services = () => {
           transition={{ duration: 0.8 }}
         >
           <img
-            src="/images/2122.jpg"
+            src="/images/2122.png"
             alt="Modern building architecture"
           />
         </motion.div>
@@ -174,7 +172,7 @@ const Services = () => {
               >
                 <div className="service-item-image">
                   <img
-                    src="{service.image}"
+                    src={service.image}
                     alt={service.title}
                     loading="lazy"
                   />

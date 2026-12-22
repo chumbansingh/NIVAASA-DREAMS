@@ -1,4 +1,3 @@
-
 import { motion } from "framer-motion";
 import {
   Building2,
@@ -10,9 +9,6 @@ import {
   Lightbulb,
   ArrowUpRight,
   CheckCircle2,
-  HardHat,
-  DraftingCompass,
-  Clock,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import "../styles/About.css";
@@ -225,7 +221,7 @@ const About = () => {
       <section className="about-why section-padding">
         <div className="about-why-image">
           <img
-            src="/images/about-team.jpg"
+            src="/images/about_team.jpg"
             alt="Construction professionals working together"
           />
         </div>
