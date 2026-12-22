@@ -1,105 +1,33 @@
-
-
-import { useState } from "react";
-import { motion } from "framer-motion";
-import { ClipboardCheck, Send } from "lucide-react";
-
-const Consultation = () => {
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    projectType: "",
-    budget: "",
-    date: "",
-    details: "",
-  });
-
-  const update = (e) =>
-    setForm({ ...form, [e.target.name]: e.target.value });
-
-  const submit = (e) => {
-    e.preventDefault();
-    alert("Consultation form UI is ready. Backend connection is still required.");
-  };
-
-  return (
-    <main style={{ background: "#faf9f6", minHeight: "100vh", paddingBottom: 90 }}>
-      <section style={{ background: "#252d28", color: "white", padding: "100px 8%", textAlign: "center" }}>
-        <ClipboardCheck size={38} color="#d2ad70" />
-        <span style={{ display: "block", color: "#d2ad70", letterSpacing: 3, marginTop: 20 }}>LET'S PLAN TOGETHER</span>
-        <h1 style={{ fontFamily: "Georgia, serif", fontSize: "clamp(38px, 5vw, 62px)" }}>Book a Consultation</h1>
-        <p style={{ color: "#d4d8d0" }}>Tell us about your project and what you have in mind.</p>
-      </section>
-
-      <motion.form
-        onSubmit={submit}
-        initial={{ opacity: 0, y: 25 }}
-        animate={{ opacity: 1, y: 0 }}
-        style={{ background: "white", maxWidth: 850, margin: "-25px auto 0", position: "relative", padding: "45px", boxShadow: "0 15px 50px #00000012", display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(230px,1fr))", gap: 20 }}
-      >
-        {[
-          ["name", "Full Name", "text"],
-          ["email", "Email Address", "email"],
-          ["phone", "Phone Number", "tel"],
-        ].map(([name, label, type]) => (
-          <label key={name} style={{ display: "grid", gap: 9, color: "#555" }}>
-            {label}
-            <input name={name} type={type} required value={form[name]} onChange={update} style={fieldStyle} />
-          </label>
-        ))}
-
-        <label style={{ display: "grid", gap: 9, color: "#555" }}>
-          Project Type
-          <select name="projectType" required value={form.projectType} onChange={update} style={fieldStyle}>
-            <option value="">Select project type</option>
-            <option>Residential Construction</option>
-            <option>Commercial Construction</option>
-            <option>Architecture & Planning</option>
-            <option>Interior Design</option>
-            <option>Consultancy</option>
-            <option>Other</option>
-          </select>
-        </label>
-
-        <label style={{ display: "grid", gap: 9, color: "#555" }}>
-          Estimated Budget
-          <select name="budget" value={form.budget} onChange={update} style={fieldStyle}>
-            <option value="">Select budget range</option>
-            <option>Below NPR 10 Lakhs</option>
-            <option>NPR 10–30 Lakhs</option>
-            <option>NPR 30–50 Lakhs</option>
-            <option>NPR 50 Lakhs–1 Crore</option>
-            <option>Above NPR 1 Crore</option>
-            <option>Not Decided</option>
-          </select>
-        </label>
-
-        <label style={{ display: "grid", gap: 9, color: "#555" }}>
-          Preferred Date
-          <input type="date" name="date" value={form.date} onChange={update} style={fieldStyle} />
-        </label>
-
-        <label style={{ gridColumn: "1 / -1", display: "grid", gap: 9, color: "#555" }}>
-          Project Details
-          <textarea name="details" rows="5" value={form.details} onChange={update} placeholder="Describe your project..." style={fieldStyle} />
-        </label>
-
-        <button type="submit" style={{ gridColumn: "1 / -1", background: "#b18a4b", color: "white", border: 0, padding: 17, cursor: "pointer" }}>
-          Submit Consultation Request <Send size={17} />
-        </button>
-      </motion.form>
-    </main>
-  );
-};
-
-const fieldStyle = {
-  width: "100%",
-  padding: "14px",
-  border: "1px solid #e5e2da",
-  background: "#faf9f6",
-  outlineColor: "#b18a4b",
-  font: "inherit",
-};
-
-export default Consultation;
+import { useState, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { useAuth } from '../context/useAuth.js';
+import { allServices, business, consultationPayload, nepalDate } from '../services/businessApi.js';
+import { useRemote } from '../hooks/useRemote.js';
+import { PageIntro, Field, FormError, Receipt, RemoteState } from '../components/BusinessUI.jsx';
+import { ActionLink } from '../components/UI.jsx';
+const defaults = (user, service) => ({ full_name: user?.full_name || '', email: user?.email || '', phone: user?.phone || '', service_id: service || '', project_type: '', location: '', budget_range: '', preferred_date: '', message: '' });
+function ConsultationForm({ user, service }) {
+  const [values, setValues] = useState(() => defaults(user, service));
+  const [receipt, setReceipt] = useState(null);
+  const [error, setError] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const lock = useRef(false);
+  const services = useRemote(allServices);
+  const change = e => setValues(old => ({ ...old, [e.target.name]: e.target.value }));
+  async function submit(e) {
+    e.preventDefault(); if (lock.current) return;
+    lock.current = true; setBusy(true); setError(null);
+    try { setReceipt(await business.consultation(consultationPayload(values, user))); }
+    catch (error) { setError(error); }
+    finally { lock.current = false; setBusy(false); }
+  }
+  if (receipt) return <><Receipt type="consultation request" id={receipt.id} onReset={()=>{setReceipt(null);setValues(defaults(user,service));}} />{user?.role === 'client' && <ActionLink to="/profile">Track my requests</ActionLink>}</>;
+  return <form className="nd-business-form" onSubmit={submit}><h2>Tell us about your project</h2><p>Fields marked * are required.</p><FormError error={error} /><div className="nd-form-grid"><Field label="Full name" name="full_name" required maxLength={100} value={values.full_name} onChange={change} autoComplete="name" /><Field label="Email" name="email" required type="email" maxLength={150} readOnly={Boolean(user)} value={values.email} onChange={change} autoComplete="email" /><Field label="Phone" name="phone" type="tel" maxLength={20} minLength={7} value={values.phone} onChange={change} autoComplete="tel" /><Field label="Service"><select name="service_id" value={values.service_id} onChange={change} disabled={services.loading || Boolean(services.error)}><option value="">Not sure yet / general consultation</option>{values.service_id && !services.data?.some(s=>String(s.id)===values.service_id) && <option value={values.service_id} disabled>Selected service #{values.service_id} (checking availability)</option>}{services.data?.map(s=><option key={s.id} value={s.id}>{s.title}</option>)}</select></Field><Field label="Project type" name="project_type" maxLength={100} value={values.project_type} onChange={change} placeholder="Residential, commercial…" /><Field label="Project location" name="location" maxLength={150} value={values.location} onChange={change} /><Field label="Estimated budget (optional)" name="budget_range" maxLength={100} value={values.budget_range} onChange={change} placeholder="e.g. NPR 50 lakh" /><Field label="Preferred date (Nepal time)" name="preferred_date" type="date" min={nepalDate()} value={values.preferred_date} onChange={change} /></div>{services.error && <RemoteState resource={services} />}{!services.loading && !services.error && values.service_id && !services.data?.some(s=>String(s.id)===values.service_id) && <p role="alert">The selected service is no longer available. Choose another or select general consultation.</p>}<Field label="Project requirements"><textarea name="message" rows={6} maxLength={5000} value={values.message} onChange={change} placeholder="Describe your requirements, site and expectations." /></Field><button className="nd-button" disabled={busy || (Boolean(values.service_id) && !services.data?.some(s=>String(s.id)===values.service_id))}>{busy ? 'Submitting…' : 'Submit consultation request'}</button></form>;
+}
+export default function Consultation() {
+  const {user, loading, error, refresh} = useAuth();
+  const [params] = useSearchParams();
+  const raw = params.get('service_id');
+  const service = raw && /^[1-9]\d{0,9}$/.test(raw) && Number(raw)<=2147483647 ? raw : '';
+  return <main className="nd-business"><PageIntro eyebrow="START YOUR PROJECT" title="Every project starts with a conversation." description="Tell us what you have in mind. Our team will review your request and coordinate a suitable appointment." /><section className="nd-container nd-section nd-form-layout"><aside className="nd-form-aside"><h2>What happens next?</h2><ol><li>Submit your project requirements.</li><li>Our team reviews your request and proposes a meeting.</li><li>An engineer accepts the assignment and the appointment is confirmed.</li></ol>{!user && <p>Sign in before submitting if you want to track your requests online. Guest requests are not automatically linked to a future account.</p>}{!user && <ActionLink to="/login" variant="outline">Sign in</ActionLink>}</aside>{loading ? <div role="status" className="nd-data-state">Checking session…</div> : error ? <div role="alert" className="nd-data-state"><p>{error}</p><button className="nd-button" onClick={refresh}>Check session</button></div> : user?.role === 'engineer' ? <div className="nd-data-state"><h2>Engineer account</h2><p>Client consultation submissions are not available for engineer accounts.</p><ActionLink to="/engineer/dashboard">My workspace</ActionLink></div> : <ConsultationForm key={`${user?.id ?? 'guest'}-${service}`} user={user} service={service} />}</section></main>;
+}

@@ -61,7 +61,12 @@ export function AuthProvider({ children }) {
     } finally { inFlight.current = false; }
   }
 
-  return <AuthContext.Provider value={{ ...session, isAuthenticated: Boolean(session.user), refresh,
+  function updateUser(user) {
+    if (!isValidUser(user)) throw new Error("Invalid account response.");
+    setSession(previous => previous.user?.id === user.id && previous.user.role === user.role ? { ...previous, user } : previous);
+  }
+
+  return <AuthContext.Provider value={{ ...session, updateUser, isAuthenticated: Boolean(session.user), refresh,
     login: (email, password) => authenticate('/auth/login', { email, password }),
     register: data => authenticate('/auth/register', data), logout }}>
     {children}

@@ -5,5 +5,6 @@ import './index.css';
 import './App.css';
 import './styles/Global.css';
 import './styles/DesignSystem.css';
+import './styles/Business.css';
 
 createRoot(document.getElementById('root')).render(<StrictMode><App /></StrictMode>);

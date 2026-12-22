@@ -17,11 +17,6 @@ import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import Profile from './pages/Profile.jsx';
 
-// Preserve the old public page source until Phase 4B, but identify preview-only pages.
-function LegacyPreview({ children }) {
-  return <><div className="nd-preview-notice">Development preview — sample content and forms are not yet connected to live business records.</div>{children}</>;
-}
-
 function Workspace({ role }) {
   const { user } = useAuth();
   return <main className="nd-section nd-container nd-workspace"><SectionHeading eyebrow={`${role.toUpperCase()} WORKSPACE`} title={`Welcome, ${user.full_name}.`} description="Your authenticated role is verified. The live management interface will be implemented in Phase 4C." /><div className="nd-expertise-card"><h3>Account access</h3><p>{user.email}</p><p>Role: {role}</p><ActionLink to="/">Return to homepage</ActionLink></div></main>;
@@ -32,12 +27,12 @@ function Layout() {
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   return <><a className="nd-skip" href="#main-content">Skip to content</a><Navbar /><div className="nd-page-body" id="main-content" tabIndex={-1}><Routes>
     <Route path="/" element={<Home />} />
-    <Route path="/about" element={<LegacyPreview><About /></LegacyPreview>} />
-    <Route path="/services" element={<LegacyPreview><Services /></LegacyPreview>} />
-    <Route path="/projects" element={<LegacyPreview><Projects /></LegacyPreview>} />
-    <Route path="/projects/:id" element={<LegacyPreview><ProjectDetails /></LegacyPreview>} />
-    <Route path="/contact" element={<LegacyPreview><Contact /></LegacyPreview>} />
-    <Route path="/consultation" element={<LegacyPreview><Consultation /></LegacyPreview>} />
+    <Route path="/about" element={<About />} />
+    <Route path="/services" element={<Services />} />
+    <Route path="/projects" element={<Projects />} />
+    <Route path="/projects/:id" element={<ProjectDetails />} />
+    <Route path="/contact" element={<Contact />} />
+    <Route path="/consultation" element={<Consultation />} />
     <Route path="/login" element={<Login />} />
     <Route path="/register" element={<Register />} />
     <Route path="/profile" element={<ProtectedRoute roles={['client']}><Profile /></ProtectedRoute>} />
