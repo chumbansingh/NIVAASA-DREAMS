@@ -29,7 +29,7 @@ export function inspectManifest(manifest, fileExists) {
       if (!file || !fileExists(file)) throw new Error(`Missing built asset: ${file}`);
     }
   }
-  for (const file of ['index.html','robots.txt','brand/architecture-640.webp','brand/architecture-960.webp','brand/architecture.webp','brand/nivaasa-logo.webp']) {
+  for (const file of ['index.html','robots.txt','theme-init.js','brand/architecture-640.webp','brand/architecture-960.webp','brand/architecture.webp','brand/nivaasa-logo.webp']) {
     if (!fileExists(file)) throw new Error(`Missing public asset: ${file}`);
   }
   return { initialFiles: [...initialFiles], workspaces: workspaces.map(name => manifest[`src/pages/${name}.jsx`].file) };

@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/useAuth.js';
 import { dashboardPath } from '../context/roleRoutes.js';
 import { Arrow } from './UI.jsx';
+import ThemeToggle from './ThemeToggle.jsx';
 
 const links = [['Home','/'], ['About','/about'], ['Services','/services'], ['Projects','/projects'], ['Contact','/contact']];
 
@@ -26,7 +27,7 @@ export default function Navbar() {
   return <header className="nd-header" onKeyDown={event => { if (event.key === 'Escape' && open) { event.preventDefault(); close(); menuToggle.current?.focus(); } }}>
     <div className="nd-nav nd-container">
       <Link className="nd-brand" to="/" onClick={close} aria-label="Nivaasa Dreams home"><img src="/brand/nivaasa-logo.webp" alt="Nivaasa Dreams" width="76" height="76" /><span>Architecture<br />&amp; engineering</span></Link>
-      <button type="button" ref={menuToggle} className="nd-menu-toggle" aria-label={open ? 'Close navigation' : 'Open navigation'} aria-expanded={open} aria-controls="nd-navigation" onClick={() => setMenu({ key: location.key, open: !open })}>{open ? 'Close ×' : 'Menu ☰'}</button>
+      <div className="nd-nav-tools"><ThemeToggle /><button type="button" ref={menuToggle} className="nd-menu-toggle" aria-label={open ? 'Close navigation' : 'Open navigation'} aria-expanded={open} aria-controls="nd-navigation" onClick={() => setMenu({ key: location.key, open: !open })}>{open ? 'Close ×' : 'Menu ☰'}</button></div>
       <nav id="nd-navigation" aria-label="Main navigation" className={`nd-nav-links${open ? ' is-open' : ''}`}>
         {links.map(([name, path]) => <NavLink end={path === '/'} key={path} to={path} onClick={close}>{name}</NavLink>)}
         <div className="nd-nav-actions">

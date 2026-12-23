@@ -27,7 +27,7 @@
 .nd-staff-form form { display:flex; flex-direction:column; gap:14px; }
 .nd-staff-wide { grid-column:1/-1; }
 .nd-staff-check { display:flex; gap:9px; align-items:center; font-size:.9rem; font-weight:600; }
-.nd-staff-check input { width:18px; height:18px; accent-color:var(--nd-navy); }
+.nd-staff-check input { width:18px; height:18px; accent-color:var(--nd-action); }
 .nd-staff-actions { display:flex; flex-direction:column; align-items:flex-start; gap:12px; }
 .nd-staff-actions > .nd-staff-form,.nd-staff-actions > .nd-business-error { width:100%; }
 .nd-staff .nd-danger { background:#a12b2b; color:white; border-color:#a12b2b; }
