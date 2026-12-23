@@ -27,7 +27,7 @@ test('Phase 3D consultations: submission, ownership, privacy and review', async 
       const { rows } = await pool.query(
         `INSERT INTO users (full_name, email, password_hash, role)
          VALUES ($1, $2, $3, $4) RETURNING id, email`,
-        [`${prefix} ${label}`, `${prefix}-${label}@example.com`, hash, role],
+        [`${prefix} ${label}`, `ndtest+${prefix}-${label}@gmail.com`, hash, role],
       );
       userIds.push(rows[0].id);
       return rows[0];
@@ -73,7 +73,7 @@ test('Phase 3D consultations: submission, ownership, privacy and review', async 
     const ownerCookie = await login(owner);
     const otherCookie = await login(other);
     const body = { full_name: `${prefix} client`, email: owner.email, service_id: active.id,
-      phone: '+9779800000000', project_type: 'Residential', location: 'Biratnagar',
+      phone: '9800000000', project_type: 'Residential', location: 'Biratnagar',
       budget_range: 'NPR 50–75 lakh', preferred_date: '2099-01-01', message: 'Design consultation' };
     const search = `search=${encodeURIComponent(prefix)}`;
     const post = (input, cookie) => request(root, { method: 'POST', body: input, cookie });

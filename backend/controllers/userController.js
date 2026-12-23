@@ -1,6 +1,7 @@
 import {
-  getOwnProfile, editOwnProfile, getUsers, getUser, changeUserStatus,
+  getOwnProfile, editOwnProfile, editOwnEmail, getUsers, getUser, changeUserStatus,
 } from '../services/userService.js';
+import { sessionCookieName, sessionCookieOptions } from '../middleware/authMiddleware.js';
 import { success } from '../utils/http.js';
 
 export async function getProfile(req, res) {
@@ -9,7 +10,7 @@ export async function getProfile(req, res) {
 }
 
 export async function updateProfile(req, res) {
-  const user = await editOwnProfile(req.user.id, req.validated.body);
+  const user = await editOwnProfile(req.user.id, req.validated.body, req.credentialVersion);
   return success(res, { user }, 'Profile updated');
 }
 
@@ -28,4 +29,10 @@ export async function updateUserStatus(req, res) {
     req.user.id, req.validated.params.id, req.validated.body.is_active,
   );
   return success(res, { user }, 'Account status updated');
+}
+
+export async function updateEmail(req, res) {
+  await editOwnEmail(req.user.id, req.credentialVersion, req.validated.body);
+  res.clearCookie(sessionCookieName, sessionCookieOptions);
+  return success(res, null, 'Email changed. Sign in again using your new address.');
 }

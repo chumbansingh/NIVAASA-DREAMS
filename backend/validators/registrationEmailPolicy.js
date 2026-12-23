@@ -1,15 +1,13 @@
-// Conservative, exact-domain typo policy for new accounts only. Do not silently
-// rewrite an address or restrict registration to public webmail providers.
-const commonTypos = Object.freeze({
-  'gml.com': 'gmail.com', 'gmil.com': 'gmail.com', 'gmai.com': 'gmail.com',
-  'gmal.com': 'gmail.com', 'gmaill.com': 'gmail.com', 'gnail.com': 'gmail.com',
-  'gmail.con': 'gmail.com', 'gmail.comm': 'gmail.com', 'gmail.cmo': 'gmail.com',
-  'hotmial.com': 'hotmail.com', 'outlok.com': 'outlook.com', 'yaho.com': 'yahoo.com',
-});
+// Shared policy for new addresses and contact submissions. Existing logins retain their email.
+// Format checks cannot establish that a Gmail mailbox exists or belongs to the sender.
 export function registrationEmailIssue(value) {
-  if (typeof value !== 'string') return null;
-  const domain = value.trim().toLowerCase().split('@').pop();
-  return Object.hasOwn(commonTypos, domain)
-    ? `Check the email domain. Did you mean @${commonTypos[domain]}?`
-    : null;
+  const email = typeof value === 'string' ? value.trim().toLowerCase() : '';
+  if (!email.endsWith('@gmail.com')) return 'Use a Gmail address ending in @gmail.com.';
+  const local = email.slice(0, -10);
+  // A Gmail username (letters, digits, dots) with optional plus addressing.
+  if (!/^[a-z0-9]+(?:\.[a-z0-9]+)*(?:\+[a-z0-9._-]+)?$/.test(local) || local.split('+')[0].length > 30 || local.length > 64) return 'Enter a valid Gmail address.';
+  return null;
+}
+export function phoneIssue(value) {
+  return typeof value === 'string' && value.length === 10 && /^[0-9]{10}$/.test(value) ? null : 'Phone number must contain exactly 10 digits (0–9), without spaces or symbols.';
 }

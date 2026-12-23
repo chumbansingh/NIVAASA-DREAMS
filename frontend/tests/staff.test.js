@@ -18,7 +18,7 @@ const response = (data, status = 200) => new Response(JSON.stringify({
 });
 const engineer = {
   full_name: 'Example Engineer',
-  email: 'ENGINEER@example.test',
+  email: 'ENGINEER@gmail.com',
   password: 'Example-pass-123',
   phone: '',
   discipline: 'Civil Engineering',
@@ -142,7 +142,7 @@ test('dashboard and details use protected endpoints; invalid record IDs cannot b
 });
 test('engineer provisioning and professional updates send only permitted fields', async t => {
   const body = engineerPayload(engineer);
-  assert.equal(body.email, 'engineer@example.test');
+  assert.equal(body.email, 'engineer@gmail.com');
   assert.ok(!Object.hasOwn(body, 'phone'));
   assert.ok(!Object.hasOwn(body, 'role'));
   const update = professionalPayload(engineer);

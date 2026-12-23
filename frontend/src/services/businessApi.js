@@ -1,4 +1,5 @@
 import api, { ApiError } from './api.js';
+import { registrationEmailIssue, phoneIssue } from './registrationEmailPolicy.js';
 
 export function queryPath(path, filters = {}) {
   const params = new URLSearchParams();
@@ -25,6 +26,7 @@ export const business = {
   notificationsReadAll: () => api.patch('/notifications/read-all'),
   profile: (options) => api.get('/users/me', options),
   updateProfile: data => api.patch('/users/me', data),
+  changeEmail: data => api.patch('/users/me/email', data),
 };
 export function nepalDate(value = new Date()) {
   const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kathmandu', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(value);
@@ -36,12 +38,23 @@ export function nepalTime(value) {
   return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kathmandu', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
 }
 const optional = value => String(value ?? '').trim() || null;
+export function checkedEmail(value) {
+  const issue = registrationEmailIssue(value);
+  if (issue) throw new ApiError(issue, 400);
+  return value.trim().toLowerCase();
+}
+export function checkedPhone(value) {
+  if (value == null || value === '') return null;
+  const issue = phoneIssue(value);
+  if (issue) throw new ApiError(issue, 400);
+  return value;
+}
 export function consultationPayload(values, user) {
   if (!user?.email || !['client', 'admin'].includes(user.role)) throw new ApiError('Sign in with an eligible account to request a consultation.', 401);
-  return { full_name: values.full_name.trim(), email: user.email.trim().toLowerCase(), phone: optional(values.phone), service_id: values.service_id ? Number(values.service_id) : null, project_type: optional(values.project_type), location: optional(values.location), budget_range: optional(values.budget_range), preferred_date: optional(values.preferred_date), message: optional(values.message) };
+  return { full_name: values.full_name.trim(), email: checkedEmail(user.email), phone: checkedPhone(values.phone), service_id: values.service_id ? Number(values.service_id) : null, project_type: optional(values.project_type), location: optional(values.location), budget_range: optional(values.budget_range), preferred_date: optional(values.preferred_date), message: optional(values.message) };
 }
 export function messagePayload(values) {
-  return { name: values.name.trim(), email: values.email.trim().toLowerCase(), phone: optional(values.phone), subject: optional(values.subject), message: values.message.trim() };
+  return { name: values.name.trim(), email: checkedEmail(values.email), phone: checkedPhone(values.phone), subject: optional(values.subject), message: values.message.trim() };
 }
 export function appointmentLabel(row) {
   if (row.status === 'cancelled' || row.status === 'completed') return row.status;

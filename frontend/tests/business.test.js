@@ -16,14 +16,14 @@ test('project details uses published detail route and preserves gallery',async t
   t.mock.method(globalThis,'fetch',async url=>{assert.equal(url,'/api/projects/7');return envelope({id:7,images:['/images/example.jpg']});});assert.deepEqual((await business.project(7)).images,['/images/example.jpg']);await assert.rejects(business.project('../users/me'),error=>error.status===400);
 });
 test('consultation body matches backend schema, binds signed-in email and uses nullable fields',async t=>{
-  const input=consultationPayload({full_name:' Client ',email:'other@example.com',phone:' ',service_id:'12',project_type:' House ',location:'Morang',budget_range:'',preferred_date:'2027-01-01',message:' Plans '},{email:'CLIENT@example.com',role:'client'});
-  const expected={full_name:'Client',email:'client@example.com',phone:null,service_id:12,project_type:'House',location:'Morang',budget_range:null,preferred_date:'2027-01-01',message:'Plans'};assert.deepEqual(input,expected);
+  const input=consultationPayload({full_name:' Client ',email:'other@example.com',phone:'',service_id:'12',project_type:' House ',location:'Morang',budget_range:'',preferred_date:'2027-01-01',message:' Plans '},{email:'CLIENT@gmail.com',role:'client'});
+  const expected={full_name:'Client',email:'client@gmail.com',phone:null,service_id:12,project_type:'House',location:'Morang',budget_range:null,preferred_date:'2027-01-01',message:'Plans'};assert.deepEqual(input,expected);
   t.mock.method(globalThis,'fetch',async(url,opts)=>{assert.equal(url,'/api/consultations');assert.equal(opts.method,'POST');assert.deepEqual(JSON.parse(opts.body),expected);return envelope({id:18,status:'pending'},201);});assert.equal((await business.consultation(input)).status,'pending');
 });
 test('consultations require a client or admin account; public contact remains available',async t=>{
-  assert.throws(()=>consultationPayload({full_name:'Guest',email:'GUEST@example.com',service_id:''}), {status:401});
+  assert.throws(()=>consultationPayload({full_name:'Guest',email:'GUEST@gmail.com',service_id:''}), {status:401});
   assert.throws(()=>consultationPayload({full_name:'Engineer'}, {role:'engineer',email:'engineer@example.com'}), {status:401});
-  const input=messagePayload({name:' Guest ',email:'GUEST@example.com',phone:'',subject:'',message:' Hello '});assert.deepEqual(input,{name:'Guest',email:'guest@example.com',phone:null,subject:null,message:'Hello'});
+  const input=messagePayload({name:' Guest ',email:'GUEST@gmail.com',phone:'',subject:'',message:' Hello '});assert.deepEqual(input,{name:'Guest',email:'guest@gmail.com',phone:null,subject:null,message:'Hello'});
   t.mock.method(globalThis,'fetch',async(url,opts)=>{assert.equal(url,'/api/messages');assert.equal(opts.method,'POST');assert.deepEqual(JSON.parse(opts.body),input);return envelope({id:9,created_at:'2026-12-22T00:00:00Z'},201);});assert.equal((await business.message(input)).id,9);
 });
 test('client history requests use own-record endpoints, not admin endpoints',async t=>{

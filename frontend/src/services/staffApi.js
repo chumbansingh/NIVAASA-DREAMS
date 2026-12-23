@@ -1,3 +1,4 @@
+import { checkedEmail, checkedPhone } from './businessApi.js';
 import api, { ApiError } from './api.js';
 import { queryPath, safeImage } from './businessApi.js';
 const list = path => (filters, options) => api.get(queryPath(path, filters), options);
@@ -105,10 +106,10 @@ export function engineerPayload(v) {
   if ([...password].length < 12 || new TextEncoder().encode(password).length > 72) throw new ApiError('Password must contain at least 12 characters and at most 72 UTF-8 bytes.', 400);
   return {
     full_name: required(v.full_name, 'Full name'),
-    email: required(v.email, 'Email').toLowerCase(),
+    email: checkedEmail(v.email),
     password,
-    ...(optional(v.phone) ? {
-      phone: optional(v.phone)
+    ...(checkedPhone(v.phone) ? {
+      phone: checkedPhone(v.phone)
     } : {}),
     ...professionalPayload(v)
   };

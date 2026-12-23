@@ -1,10 +1,10 @@
+import PersonalProfile from './PersonalProfile.jsx';
 import PasswordField from './PasswordField.jsx';
 import { useCallback, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useAuth } from '../context/useAuth.js';
 import { useRemote } from '../hooks/useRemote.js';
 import { Field, FormError, RemoteState, Pagination, Status } from './BusinessUI.jsx';
-import { business, nepalTime } from '../services/businessApi.js';
+import { nepalTime } from '../services/businessApi.js';
 import { activeEngineers, staff } from '../services/staffApi.js';
 export function Workspace({
   role,
@@ -88,7 +88,7 @@ export function Editor({
       run(() => onSubmit(values));
     }}><h3>{title}</h3><fieldset disabled={busy}><div className="nd-form-grid">{fields.map(f => {
             const val = values[f.name] ?? '';
-            return <div className={f.wide ? 'nd-staff-wide' : ''} key={f.name}>{f.type === 'checkbox' ? <label className="nd-staff-check"><input type="checkbox" checked={Boolean(val)} onChange={e => set(f.name, e.target.checked)} />{f.label}</label> : f.options ? <SelectField label={f.label} value={val} onChange={v => set(f.name, v)} options={f.options} empty={f.empty} required={f.required} /> : f.type === 'textarea' ? <Field label={f.label} required={f.required}><textarea rows={4} value={val} required={f.required} maxLength={f.maxLength} onChange={e => set(f.name, e.target.value)} /></Field> : f.type === 'password' ? <PasswordField label={f.label} required={f.required} autoComplete="new-password" value={val} onChange={e => set(f.name, e.target.value)} /> : <Field label={f.label} required={f.required} type={f.type || 'text'} maxLength={f.maxLength} minLength={f.minLength} step={f.step} value={val} onChange={e => set(f.name, e.target.value)} />}</div>;
+            return <div className={f.wide ? 'nd-staff-wide' : ''} key={f.name}>{f.type === 'checkbox' ? <label className="nd-staff-check"><input type="checkbox" checked={Boolean(val)} onChange={e => set(f.name, e.target.checked)} />{f.label}</label> : f.options ? <SelectField label={f.label} value={val} onChange={v => set(f.name, v)} options={f.options} empty={f.empty} required={f.required} /> : f.type === 'textarea' ? <Field label={f.label} required={f.required}><textarea rows={4} value={val} required={f.required} maxLength={f.maxLength} onChange={e => set(f.name, e.target.value)} /></Field> : f.type === 'password' ? <PasswordField label={f.label} required={f.required} autoComplete="new-password" value={val} onChange={e => set(f.name, e.target.value)} /> : <Field label={f.label} required={f.required} type={f.type || 'text'} maxLength={f.maxLength} minLength={f.minLength} step={f.step} pattern={f.type === 'tel' ? '[0-9]{10}' : undefined} inputMode={f.type === 'tel' ? 'numeric' : undefined} value={val} onChange={e => set(f.name, e.target.value)} />}</div>;
           })}</div><div className="nd-actions"><button className="nd-button" disabled={busy}>{busy ? 'Saving…' : submitLabel}</button>{onCancel && <button type="button" className="nd-button nd-button--outline" onClick={onCancel}>Cancel</button>}</div></fieldset></form>}</ActionBox>;
 }
 // Filter keys are supplied per backend validator. Each panel owns its page and resets on filter changes.
@@ -177,26 +177,4 @@ export function AssignmentHistory({
     options: ['pending', 'accepted', 'rejected']
   }]} renderRow={row => <Record key={row.id} row={row} title={`Appointment #${row.appointment_id}`} status={row.decision} subtitle={`${nepalTime(row.starts_at)} – ${nepalTime(row.ends_at)} NPT`}><Info items={[["Engineer ID", row.engineer_id], ["Assigned", nepalTime(row.assigned_at)], ["Decided", row.decided_at ? nepalTime(row.decided_at) : null], ["Ended", row.ended_at ? nepalTime(row.ended_at) : null], ["Rejection reason", row.rejection_reason], ...(id ? [["Assigned by", row.assigned_by], ["Decision by", row.decision_by]] : [])]} /></Record>} />;
 }
-export function AccountPanel() {
-  const {
-    updateUser
-  } = useAuth();
-  const resource = useRemote(business.profile);
-  return <section className="nd-portal-panel"><h2>Account details</h2><RemoteState resource={resource}>{resource.data && <><Info items={[["Email", resource.data.user.email], ["Role", resource.data.user.role]]} /><Editor title="Edit contact details" initial={{
-          full_name: resource.data.user.full_name,
-          phone: resource.data.user.phone || ''
-        }} fields={[{
-          name: 'full_name',
-          label: 'Full name',
-          required: true,
-          maxLength: 100
-        }, {
-          name: 'phone',
-          label: 'Phone',
-          type: 'tel',
-          maxLength: 20
-        }]} onSubmit={v => business.updateProfile({
-          full_name: v.full_name.trim(),
-          phone: v.phone.trim() || null
-        })} onSaved={data => updateUser(data.user)} /><Link className="nd-button nd-button--outline" to="/change-password">Change password</Link></>}</RemoteState></section>;
-}
+export function AccountPanel() { return <PersonalProfile />; }

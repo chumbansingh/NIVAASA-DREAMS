@@ -91,10 +91,10 @@ test('Phase 3A users: profiles, permissions, pagination and account status', asy
       }
       const changed = expect(await request('/api/users/me', {
         method: 'PATCH', cookie: clientCookie,
-        body: { full_name: `  ${prefix} updated  `, phone: '+9779800000000' },
+        body: { full_name: `  ${prefix} updated  `, phone: '9800000000' },
       }), 200).user;
       assert.equal(changed.full_name, `${prefix} updated`);
-      assert.equal(changed.phone, '+9779800000000');
+      assert.equal(changed.phone, '9800000000');
       assert.equal(changed.email, client.email);
       const cleared = expect(await request('/api/users/me', {
         method: 'PATCH', cookie: clientCookie, body: { phone: null },

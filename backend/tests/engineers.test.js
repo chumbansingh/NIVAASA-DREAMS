@@ -26,7 +26,7 @@ test('Phase 3H engineer onboarding, profiles and authorization', async t => {
     async function fixture(role) {
       const { rows: [user] } = await pool.query(
         `INSERT INTO users (full_name,email,password_hash,role) VALUES ($1,$2,$3,$4) RETURNING id,email`,
-        [prefix, `${prefix}-${role}@example.com`, hash, role],
+        [prefix, `ndtest+${prefix}-${role}@gmail.com`, hash, role],
       );
       return user;
     }
@@ -56,8 +56,8 @@ test('Phase 3H engineer onboarding, profiles and authorization', async t => {
     }
     const { cookie: adminCookie } = await login(admin.email);
     const { cookie: clientCookie } = await login(client.email);
-    const input = { full_name: `${prefix} Engineer`, email: `${prefix}-engineer@example.com`, password,
-      phone: '+9779800000000', discipline: 'Civil Engineering', designation: 'Design Engineer', specialization: 'Structural Design' };
+    const input = { full_name: `${prefix} Engineer`, email: `ndtest+${prefix}-engineer@gmail.com`, password,
+      phone: '9800000000', discipline: 'Civil Engineering', designation: 'Design Engineer', specialization: 'Structural Design' };
     const create = (body, cookie = adminCookie) => request(root, { method: 'POST', body, cookie });
     const patch = (id, body, cookie = adminCookie) => request(`${root}/${id}`, { method: 'PATCH', body, cookie });
     const accountStatus = (id, is_active) => request(`/api/users/${id}/status`, { method: 'PATCH', body: { is_active }, cookie: adminCookie });
@@ -161,7 +161,7 @@ test('Phase 3H engineer onboarding, profiles and authorization', async t => {
     try {
       // Exact unique prefix ensures only this suite's accounts are removed.
       await pool.query('DELETE FROM users WHERE email = ANY($1::text[])', [[
-        `${prefix}-admin@example.com`, `${prefix}-client@example.com`, `${prefix}-engineer@example.com`,
+        `ndtest+${prefix}-admin@gmail.com`, `ndtest+${prefix}-client@gmail.com`, `ndtest+${prefix}-engineer@gmail.com`,
       ]]);
     } finally {
       if (server) await new Promise(resolve => server.close(resolve));

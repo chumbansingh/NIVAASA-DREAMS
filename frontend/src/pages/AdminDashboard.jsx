@@ -120,14 +120,14 @@ function Engineers() {
   const [view, setView] = useState(null);
   if (view === 'new') return <section className="nd-portal-panel"><h2>New engineer account</h2><p>Set a unique initial strong password and deliver it directly to the verified staff member. It expires after 24 hours; the engineer must change it before using the workspace.</p><Editor title="Account and professional information" initial={{}} fields={[field('full_name', 'Full name', 100, {
       required: true
-    }), field('email', 'Email', 150, {
+    }), field('email', 'Gmail address', 150, {
       required: true,
       type: 'email'
     }), field('password', 'Initial password', undefined, {
       required: true,
       type: 'password',
       minLength: 12
-    }), field('phone', 'Phone', 20, {
+    }), field('phone', 'Phone (10 digits, optional)', 10, {
       type: 'tel'
     }), ...professionalFields]} onSubmit={v => staff.createEngineer(engineerPayload(v))} onSaved={() => setView(null)} onCancel={() => setView(null)} submitLabel="Create engineer" /></section>;
   if (view) return <Detail key={view} id={view} loader={staff.engineer} onClose={() => setView(null)}>{({

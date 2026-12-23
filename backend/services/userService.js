@@ -1,7 +1,11 @@
-import { setActivityActor, withActivityTransaction } from '../db/queries/activityQueries.js';
+import { setActivityActor } from '../db/queries/activityQueries.js';
+import bcrypt from 'bcrypt';
+import { requireCurrentCredential, requireBusinessAccess } from '../utils/credentialPolicy.js';
+import { withConsultationTransaction } from '../db/queries/consultationQueries.js';
+import { findCredential } from '../db/queries/credentialQueries.js';
 import { AppError } from '../utils/http.js';
 import {
-  findUserProfile,
+  findUserProfile, findOwnUserProfile, changeUserEmail,
   updateUserProfile,
   listUsers,
   countActiveAdmins,
@@ -11,13 +15,23 @@ import {
 } from '../db/queries/userQueries.js';
 
 export async function getOwnProfile(id) {
-  const user = await findUserProfile(id);
+  const user = await findOwnUserProfile(id);
   if (!user?.is_active) throw new AppError(401, 'Invalid or expired session');
   return user;
 }
 
-export async function editOwnProfile(id, input) {
-  const user = await withActivityTransaction(id, db => updateUserProfile(id, input, db));
+function withOwnProfileTransaction(id, version, work) {
+  return withConsultationTransaction(async db => {
+    const actor = await findCredential(id, db, true);
+    requireCurrentCredential(actor, version);
+    requireBusinessAccess(actor);
+    await setActivityActor(db, actor);
+    return work(db);
+  });
+}
+
+export async function editOwnProfile(id, input, version) {
+  const user = await withOwnProfileTransaction(id, version, db => updateUserProfile(id, input, version, db));
   if (!user) throw new AppError(401, 'Invalid or expired session');
   return user;
 }
@@ -58,4 +72,19 @@ export async function changeUserStatus(actorId, targetId, isActive) {
     await setActivityActor(db, actor);
     return setUserStatus(targetId, isActive, db);
   });
+}
+
+export async function editOwnEmail(id, version, { email, current_password }) {
+  const record = await findCredential(id);
+  requireCurrentCredential(record, version);
+  requireBusinessAccess(record);
+  if (!await bcrypt.compare(current_password, record.password_hash)) throw new AppError(400, 'Current password is incorrect');
+  try {
+    await withOwnProfileTransaction(id, version, async db => {
+      if (!await changeUserEmail(id, version, email, db)) throw new AppError(409, 'Choose a different email or sign in again.');
+    });
+  } catch (error) {
+    if (error.code === '23505') throw new AppError(409, 'Email is already registered');
+    throw error;
+  }
 }

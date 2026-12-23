@@ -7,12 +7,12 @@ import { postAuthPath } from '../src/context/roleRoutes.js';
 import api from '../src/services/api.js';
 
 const source = name => readFileSync(new URL(`../src/${name}`, import.meta.url), 'utf8');
-test('client and server use identical targeted typo suggestions', () => {
+test('client and server use identical Gmail-only policy', () => {
   for (const email of ['A@GML.COM','a@gmil.com','a@gmail.con','a@outlok.com','a@company.com.np','a@gmail.com','a@gml.org','a@example.org']) {
     assert.equal(registrationEmailIssue(email), serverEmailIssue(email));
   }
   assert.match(registrationEmailIssue('someone@gmil.com'), /gmail\.com/);
-  assert.equal(registrationEmailIssue('person@company.com.np'), null);
+  assert.ok(registrationEmailIssue('person@company.com.np'));
 });
 
 test('authentication continues only to a validated internal consultation location', () => {

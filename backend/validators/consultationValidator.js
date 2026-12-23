@@ -1,16 +1,15 @@
 import { z } from 'zod';
+import { gmailEmail, tenDigitPhone } from './contactPolicy.js';
 
 const shortText = max => z.string().trim().min(1).max(max)
   .refine(value => !/[\u0000-\u001f\u007f]/.test(value), 'Invalid text');
-const phone = z.string().trim().min(7).max(20)
-  .regex(/^\+?[0-9][0-9 ()-]*$/, 'Invalid phone number')
-  .refine(value => value.replace(/\D/g, '').length >= 7, 'Phone must contain at least 7 digits');
+const phone = tenDigitPhone;
 const status = z.enum(['pending', 'reviewed', 'completed', 'cancelled']);
 const date = z.iso.date().refine(value => !value.startsWith('0000-'), 'Invalid year');
 
 export const createConsultationSchema = z.object({
   full_name: shortText(100),
-  email: z.string().trim().toLowerCase().max(150).email(),
+  email: gmailEmail,
   phone: phone.nullable().optional(),
   service_id: z.number().int().min(1).max(2147483647).nullable().optional(),
   project_type: shortText(100).nullable().optional(),

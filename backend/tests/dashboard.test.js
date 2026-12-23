@@ -16,7 +16,7 @@ const { default: app } = await import('../app.js');
 const { default: bcrypt } = await import('bcrypt');
 const prefix = `phase3g-${randomUUID()}`;
 const password = 'Phase3G-test-only-password!';
-const email = `${prefix}@example.com`;
+const email = `ndtest+${prefix}@gmail.com`;
 const root = '/api/admin/dashboard';
 
 test('Phase 3G dashboard: authorization, live aggregates and recent records', async t => {
@@ -32,7 +32,7 @@ test('Phase 3G dashboard: authorization, live aggregates and recent records', as
     async function createUser(role) {
       return insert(
         'INSERT INTO users (full_name, email, password_hash, role) VALUES ($1, $2, $3, $4) RETURNING id, email',
-        [prefix, `${prefix}-${role}@example.com`, hash, role], users,
+        [prefix, `ndtest+${prefix}-${role}@gmail.com`, hash, role], users,
       );
     }
     const admin = await createUser('admin');

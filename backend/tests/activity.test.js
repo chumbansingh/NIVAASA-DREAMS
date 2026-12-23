@@ -26,7 +26,7 @@ test('Phase 3J transactional activity and notifications', async t => {
     const hash=await bcrypt.hash(password,12);
     async function account(label,role) {
       const {rows:[u]}=await pool.query('INSERT INTO users(full_name,email,password_hash,role) VALUES($1,$2,$3,$4) RETURNING id,email',
-        [prefix,`${prefix}-${label}@example.com`,hash,role]);
+        [prefix,`ndtest+${prefix}-${label}@gmail.com`,hash,role]);
       users.push(u.id);
       if(role==='engineer') await pool.query('INSERT INTO engineer_profiles(user_id,discipline) VALUES($1,$2)',[u.id,'Civil Engineering']);
       return u;

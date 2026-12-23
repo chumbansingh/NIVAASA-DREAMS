@@ -1,10 +1,10 @@
 import pool from '../../config/db.js';
 
-export async function findCredential(id, db = pool) {
+export async function findCredential(id, db = pool, forUpdate = false) {
   const { rows } = await db.query(`SELECT id, role, is_active, password_hash,
     credential_version, password_change_required,
     COALESCE(temporary_password_expires_at > statement_timestamp(), TRUE) AS credential_valid
-    FROM users WHERE id = $1`, [id]);
+    FROM users WHERE id = $1${forUpdate ? ' FOR UPDATE' : ''}`, [id]);
   return rows[0] ?? null;
 }
 

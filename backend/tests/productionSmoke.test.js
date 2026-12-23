@@ -25,7 +25,7 @@ test('production transport, runtime grants, health, cookies and audit insertion'
     const headers={'X-Forwarded-Proto':'https','X-Forwarded-For':'192.0.2.10',Origin:env.origins[0]};
     assert.equal((await fetch(base+'/api/health')).status,400);
     for (const path of ['/api/health','/api/ready','/api/services']) assert.equal((await fetch(base+path,{headers})).status,200);
-    const r=await fetch(base+'/api/auth/register',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({full_name:'Disposable CI client',email:`prod-${randomUUID()}@example.test`,password:'CI-only-long-password-123!'})});
+    const r=await fetch(base+'/api/auth/register',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({full_name:'Disposable CI client',email:`ndtest+prod-${randomUUID()}@gmail.com`,password:'CI-only-long-password-123!'})});
     const b=await r.json(); assert.equal(r.status,201,JSON.stringify(b));
     const cookie=r.headers.get('set-cookie'); assert.match(cookie,/__Host-nivaasa_session=/);assert.match(cookie,/Secure/i);assert.match(cookie,/HttpOnly/i);
     const {rows}=await pool.query("SELECT id FROM activity_logs WHERE entity_type='users' AND entity_id=$1 AND action='created'",[b.data.user.id]);

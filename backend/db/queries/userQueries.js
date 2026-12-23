@@ -37,16 +37,28 @@ export async function findUserProfile(id, db = pool) {
   return rows[0] ?? null;
 }
 
-export async function updateUserProfile(id, { full_name, phone }, db = pool) {
-  const { rows } = await db.query(
-    `UPDATE users
-     SET full_name = COALESCE($2, full_name),
-         phone = CASE WHEN $3::boolean THEN $4::varchar ELSE phone END
-     WHERE id = $1 AND is_active = TRUE
-     RETURNING id, full_name, email, phone, role, is_active, created_at, updated_at`,
-    [id, full_name ?? null, phone !== undefined, phone ?? null],
-  );
+// Full personal details are only returned through the account owner's endpoint.
+const ownProfileFields = 'id, full_name, email, phone, role, is_active, created_at, updated_at, gender, bio, location, profile_photo';
+export async function findOwnUserProfile(id, db = pool) {
+  const { rows } = await db.query(`SELECT ${ownProfileFields} FROM users WHERE id = $1`, [id]);
   return rows[0] ?? null;
+}
+export async function updateUserProfile(id, input, version, db) {
+  const fields = ['full_name', 'phone', 'gender', 'bio', 'location', 'profile_photo'];
+  const values = [id, version];
+  const setters = fields.filter(key => Object.hasOwn(input, key)).map(key => {
+    values.push(input[key]);
+    return `${key} = $${values.length}`;
+  });
+  const { rows } = await db.query(`UPDATE users SET ${setters.join(', ')}
+    WHERE id = $1 AND credential_version = $2 AND is_active AND NOT password_change_required
+    RETURNING ${ownProfileFields}`, values);
+  return rows[0] ?? null;
+}
+export async function changeUserEmail(id, version, email, db) {
+  const { rowCount } = await db.query(`UPDATE users SET email = $3::varchar(150), credential_version = credential_version + 1
+    WHERE id = $1 AND credential_version = $2 AND is_active AND NOT password_change_required AND email <> $3::varchar(150)`, [id, version, email]);
+  return rowCount === 1;
 }
 
 export async function listUsers({ search, role, status, limit, offset }) {

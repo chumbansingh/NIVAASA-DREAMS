@@ -16,7 +16,7 @@ const { default: pool } = await import('../config/db.js');
 const { default: app } = await import('../app.js');
 const { default: jwt } = await import('jsonwebtoken');
 
-const email = `phase2-${randomUUID()}@example.com`;
+const email = `ndtest+phase2-${randomUUID()}@gmail.com`;
 const password = 'Phase2-test-only-password!';
 const origin = env.origins[0];
 const account = { full_name: 'Phase 2 test client', email, password };

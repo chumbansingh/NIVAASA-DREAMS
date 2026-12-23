@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AuthContext } from './useAuth.js';
 import { isValidUser } from './roleRoutes.js';
 import api from '../services/api.js';
+import { business } from '../services/businessApi.js';
 import { security } from '../services/securityApi.js';
 
 function readUser(data) {
@@ -72,12 +73,19 @@ export function AuthProvider({ children }) {
     } finally { inFlight.current = false; }
   }
 
+  async function changeEmail(data) {
+    if (inFlight.current) throw new Error('An account request is already in progress.');
+    inFlight.current = true;
+    ++version.current;
+    try { await business.changeEmail(data); setSession({ user: null, loading: false, error: '' }); }
+    finally { inFlight.current = false; }
+  }
   function updateUser(user) {
     if (!isValidUser(user)) throw new Error("Invalid account response.");
-    setSession(previous => previous.user?.id === user.id && previous.user.role === user.role ? { ...previous, user } : previous);
+    setSession(previous => previous.user?.id === user.id && previous.user.role === user.role ? { ...previous, user: { ...previous.user, ...user } } : previous);
   }
 
-  return <AuthContext.Provider value={{ ...session, updateUser, changePassword, isAuthenticated: Boolean(session.user), refresh,
+  return <AuthContext.Provider value={{ ...session, updateUser, changePassword, changeEmail, isAuthenticated: Boolean(session.user), refresh,
     login: (email, password) => authenticate('/auth/login', { email, password }),
     register: data => authenticate('/auth/register', data), logout }}>
     {children}

@@ -18,7 +18,7 @@ const prefix = `phase3f-${randomUUID()}`;
 const password = 'Phase3F-test-only-password!';
 const root = '/api/messages';
 const userIds = [];
-const email = `${prefix}@example.com`;
+const email = `ndtest+${prefix}@gmail.com`;
 
 test('Phase 3F messages: submission, admin inbox, read status and abuse prevention', async t => {
   let server;
@@ -27,7 +27,7 @@ test('Phase 3F messages: submission, admin inbox, read status and abuse preventi
     async function createUser(role) {
       const { rows } = await pool.query(
         'INSERT INTO users (full_name, email, password_hash, role) VALUES ($1, $2, $3, $4) RETURNING id, email',
-        [`${prefix} ${role}`, `${prefix}-${role}@example.com`, hash, role],
+        [`${prefix} ${role}`, `ndtest+${prefix}-${role}@gmail.com`, hash, role],
       );
       userIds.push(rows[0].id);
       return rows[0];
@@ -62,7 +62,7 @@ test('Phase 3F messages: submission, admin inbox, read status and abuse preventi
     const adminCookie = await login(admin);
     const clientCookie = await login(client);
     const input = { name: ` ${prefix} Sender `, email: email.toUpperCase(),
-      phone: '+9779800000000', subject: 'Architectural enquiry',
+      phone: '9800000000', subject: 'Architectural enquiry',
       message: `First line\n${'x'.repeat(250)}\nunique-tail-${prefix}` };
     const post = (body, cookie) => request(root, { method: 'POST', body, cookie });
     const detail = (id, cookie = adminCookie) => request(`${root}/${id}`, { cookie });

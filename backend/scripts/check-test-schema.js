@@ -7,5 +7,5 @@ const { default: pool } = await import('../config/db.js');
 const { checkSchema } = await import('../config/schemaCheck.js');
 try {
   await checkSchema(pool);
-  console.log('Test database migration preflight passed (001–004).');
+  console.log('Test database migration preflight passed (001–005).');
 } finally { await pool.end(); }

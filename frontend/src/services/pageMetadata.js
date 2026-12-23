@@ -12,7 +12,7 @@ const publicPages = new Map([
   ['/contact', { title: 'Contact Us', description: 'Contact the Nivaasa Dreams team for architecture, engineering and construction enquiries.' }],
 ]);
 const privatePages = new Map([
-  ['/consultation', 'Request a Consultation'], ['/login', 'Sign In'], ['/change-password', 'Change Password'], ['/register', 'Create an Account'], ['/profile', 'Client Workspace'], ['/engineer/dashboard', 'Engineering Workspace'],
+  ['/consultation', 'Request a Consultation'], ['/login', 'Sign In'], ['/change-password', 'Change Password'], ['/register', 'Create an Account'], ['/account/profile', 'My Profile'], ['/profile', 'Client Workspace'], ['/engineer/dashboard', 'Engineering Workspace'],
 ]);
 export function pageMetadata(pathname) {
   const path = String(pathname).toLowerCase().replace(/\/+$/, '') || '/';

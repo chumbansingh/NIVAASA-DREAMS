@@ -31,6 +31,6 @@ test('readiness reports only generic success or failure', async () => {
 });
 test('schema prerequisite check rejects missing objects', async () => {
   const db = rows => ({query:async sql=>{assert.match(sql,/audit_messages/);return {rows};}});
-  await checkSchema(db([{base_schema:true,migration_001:true,migration_002:true,migration_003:true,migration_004:true}]));
+  await checkSchema(db([{base_schema:true,migration_001:true,migration_002:true,migration_003:true,migration_004:true,migration_005:true}]));
   await assert.rejects(checkSchema(db([{base_schema:true,migration_003:false}])), /migration_003/);
 });
