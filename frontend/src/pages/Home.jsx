@@ -17,13 +17,13 @@ export default function Home() {
     <section className="nd-hero">
       <div className="nd-hero-content">
         <div className="nd-hero-inner"><span className="nd-eyebrow nd-eyebrow--light"><span /> NIVAASA DREAMS PRIVATE LIMITED</span>
-          <h1>Building dreams.<br /><em>Engineering</em><br />excellence.</h1>
+          <h1 className="nd-hero-title"><span className="nd-hero-line"><span>Building dreams.</span></span>{' '}<span className="nd-hero-line"><em>Engineering</em></span>{' '}<span className="nd-hero-line"><span>excellence.</span></span></h1>
           <p>Architecture, engineering and construction consultancy. A thoughtful approach to creating spaces that work beautifully and last.</p>
           <div className="nd-actions"><ActionLink to="/consultation" variant="white">Start your project</ActionLink><ActionLink to="/projects" variant="outline-light">Explore our work</ActionLink></div>
           <div className="nd-hero-meta"><span>DESIGN</span><i /><span>ENGINEERING</span><i /><span>CONSTRUCTION</span></div>
         </div>
       </div>
-      <figure className="nd-hero-image"><img src="/brand/architecture.webp" alt="Architectural rendering of a contemporary multistorey building" srcSet="/brand/architecture-640.webp 640w, /brand/architecture-960.webp 960w, /brand/architecture.webp 1800w" sizes="(max-width: 820px) 100vw, 52vw" fetchPriority="high" width="1800" height="910" /><figcaption><span>ARCHITECTURAL CONCEPT</span><span>01 / DESIGN VISION</span></figcaption></figure>
+      <figure className="nd-hero-image"><img src="/brand/architecture.webp" alt="Architectural rendering of a contemporary multistorey building" srcSet="/brand/architecture-640.webp 640w, /brand/architecture-960.webp 960w, /brand/architecture.webp 1800w" sizes="(max-width: 820px) 100vw, 52vw" fetchPriority="high" width="1800" height="910" /><figcaption><span>ARCHITECTURAL CONCEPT</span><span>DESIGN VISION</span></figcaption></figure>
     </section>
     <div className="nd-intro-strip"><div className="nd-container"><span>DESIGN WITH PURPOSE.</span><span>ENGINEER WITH CARE.</span><span>BUILD WITH CONFIDENCE.</span></div></div>
     <section className="nd-section nd-container">
