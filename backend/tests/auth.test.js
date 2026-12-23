@@ -65,6 +65,9 @@ test('Phase 2 authentication, permissions and API security', async t => {
     await t.test('validation, no role escalation and registration', async () => {
       expect(await request('/api/auth/register', { method: 'POST', body: { ...account, role: 'admin' } }), 400);
       expect(await request('/api/auth/register', { method: 'POST', body: { ...account, password: 'short' } }), 400);
+      const typo = await request('/api/auth/register', { method: 'POST', body: { ...account, email: 'new-client@gmil.com' } });
+      expect(typo, 400);
+      assert.match(JSON.stringify(typo.body), /gmail\.com/);
       const created = await request('/api/auth/register', { method: 'POST', body: account });
       expect(created, 201);
       assert.equal(created.body.data.user.role, 'client');
@@ -125,6 +128,13 @@ test('Phase 2 authentication, permissions and API security', async t => {
       expect(logout, 200);
       assert.match(logout.response.headers.get('set-cookie'), /nivaasa_session=;/);
       expect(await request('/api/auth/me'), 401);
+      expect(await request('/api/auth/me', { cookie }), 401);
+      // Replaying a logged-out cookie must not revoke a newer session.
+      const fresh = await request('/api/auth/login', { method: 'POST', body: { email, password } });
+      expect(fresh, 200);
+      const freshCookie = fresh.response.headers.get('set-cookie').split(';')[0];
+      expect(await request('/api/auth/logout', { method: 'POST', cookie }), 200);
+      expect(await request('/api/auth/me', { cookie: freshCookie }), 200);
     });
 
     await t.test('login rate limiting', async () => {

@@ -18,14 +18,14 @@ function fakeDocument() {
 }
 
 test('public routes have distinct descriptive and indexable metadata', () => {
-  const paths = ['/', '/about', '/services', '/projects', '/projects/42', '/contact', '/consultation'];
+  const paths = ['/', '/about', '/services', '/projects', '/projects/42', '/contact'];
   const entries = paths.map(pageMetadata);
   assert.equal(new Set(entries.map(e => e.title)).size, paths.length);
   for (const entry of entries) { assert.equal(entry.indexable, true); assert.ok(entry.title.includes('Nivaasa Dreams')); assert.ok(entry.description.length > 25); }
 });
 
 test('account, workspace, unknown and malformed project routes are noindex', () => {
-  for (const path of ['/login','/register','/profile','/engineer/dashboard','/admin','/admin/dashboard','/admin/users','/ADMIN/dashboard/','/unknown','/projects/no','/projects/0','/projects/2147483648']) assert.equal(pageMetadata(path).indexable, false, path);
+  for (const path of ['/consultation','/login','/register','/profile','/engineer/dashboard','/admin','/admin/dashboard','/admin/users','/ADMIN/dashboard/','/unknown','/projects/no','/projects/0','/projects/2147483648']) assert.equal(pageMetadata(path).indexable, false, path);
 });
 
 test('case-insensitive routes and trailing slash normalize consistently', () => {

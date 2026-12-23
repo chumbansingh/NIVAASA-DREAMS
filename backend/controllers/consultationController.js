@@ -2,7 +2,7 @@ import { success } from '../utils/http.js';
 import * as consultations from '../services/consultationService.js';
 
 export async function createConsultation(req, res) {
-  return success(res, await consultations.submitConsultation(req.validated.body, req.user),
+  return success(res, await consultations.submitConsultation(req.validated.body, req.user, req.credentialVersion),
     'Consultation request submitted', 201);
 }
 export async function getMyConsultations(req, res) {

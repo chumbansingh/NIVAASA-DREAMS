@@ -82,7 +82,9 @@ export async function countActiveAdmins(db) {
 
 export async function setUserStatus(id, isActive, db) {
   const { rows } = await db.query(
-    `UPDATE users SET is_active = $2 WHERE id = $1
+    `UPDATE users SET is_active = $2::boolean,
+       credential_version = credential_version + CASE WHEN is_active AND NOT $2::boolean THEN 1 ELSE 0 END
+     WHERE id = $1
      RETURNING id, full_name, email, phone, role, is_active, created_at, updated_at`,
     [id, isActive],
   );

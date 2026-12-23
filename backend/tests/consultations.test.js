@@ -89,8 +89,14 @@ test('Phase 3D consultations: submission, ownership, privacy and review', async 
     });
     let guestId, ownerId, otherId, secondOwnerId;
 
-    await t.test('guest and authenticated submissions preserve actual ownership', async () => {
-      guestId = await create({ ...body, email: owner.email.toUpperCase() });
+    await t.test('anonymous requests are denied; historical guest and authenticated records preserve actual ownership', async () => {
+      expect(await post(body), 401);
+      // A historical guest record remains visible to administrators, not to a matching email account.
+      const { rows } = await pool.query(
+        'INSERT INTO consultations (full_name, email, service_id) VALUES ($1,$2,$3) RETURNING id',
+        [body.full_name, owner.email, active.id]);
+      guestId = rows[0].id;
+      consultationIds.push(guestId);
       ownerId = await create(body, ownerCookie);
       otherId = await create({ ...body, email: other.email }, otherCookie);
       secondOwnerId = await create({ full_name: body.full_name, email: owner.email }, ownerCookie);
@@ -112,7 +118,7 @@ test('Phase 3D consultations: submission, ownership, privacy and review', async 
         { ...body, preferred_date: '2000-01-01' }, { ...body, preferred_date: '2099-02-30' },
         { ...body, service_id: inactive.id }, { ...body, service_id: 0 },
         { ...body, user_id: other.id }, { ...body, status: 'reviewed' },
-      ]) expect(await post(input), 400);
+      ]) expect(await post(input, ownerCookie), 400);
       expect(await post({ ...body, email: other.email }, ownerCookie), 400);
       const cookieName = ownerCookie.split('=')[0];
       expect(await post(body, `${cookieName}=invalid`), 401);
@@ -177,10 +183,10 @@ test('Phase 3D consultations: submission, ownership, privacy and review', async 
       assert.deepEqual(results.map(r => r.response.status).sort(), [200, 409]);
     });
 
-    await t.test('public submission rate limiting', async () => {
+    await t.test('authenticated submission rate limiting', async () => {
       let limited = false;
       for (let i = 0; i < 21; i++) {
-        const result = await post({});
+        const result = await post({}, ownerCookie);
         if (result.response.status === 429) {
           expect(result, 429);
           limited = true;

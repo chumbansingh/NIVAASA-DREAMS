@@ -17,6 +17,7 @@ export default function Navbar() {
   const open = menu.key === location.key && menu.open;
   const close = () => setMenu({ key: location.key, open: false });
   async function signOut() {
+    if (!window.confirm('Sign out on all devices?')) return;
     setBusy(true); setError('');
     try { await logout(); close(); navigate('/', { replace: true }); }
     catch (error) { setError(error.message); }
@@ -29,7 +30,7 @@ export default function Navbar() {
       <nav id="nd-navigation" aria-label="Main navigation" className={`nd-nav-links${open ? ' is-open' : ''}`}>
         {links.map(([name, path]) => <NavLink end={path === '/'} key={path} to={path} onClick={close}>{name}</NavLink>)}
         <div className="nd-nav-actions">
-          {loading ? <span className="nd-nav-status">Checking session…</span> : user ? <><Link to={dashboardPath(user.role)} onClick={close}>My workspace</Link><button className="nd-text-button" onClick={signOut} disabled={busy}>{busy ? 'Signing out…' : 'Sign out'}</button></> : <Link to="/login" onClick={close}>Sign in</Link>}
+          {loading ? <span className="nd-nav-status">Checking session…</span> : user ? <><Link to={user.password_change_required ? '/change-password' : dashboardPath(user.role)} onClick={close}>My workspace</Link><button className="nd-text-button" onClick={signOut} disabled={busy}>{busy ? 'Signing out…' : 'Sign out'}</button></> : <Link to="/login" onClick={close}>Sign in</Link>}
           <Link className="nd-button nd-button--primary" to="/consultation" onClick={close}>Consult us <Arrow diagonal /></Link>
         </div>
       </nav>

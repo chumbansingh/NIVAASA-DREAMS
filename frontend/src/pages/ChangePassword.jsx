@@ -4,6 +4,7 @@ import { useAuth } from '../context/useAuth.js';
 import { dashboardPath } from '../context/roleRoutes.js';
 import { passwordPayload } from '../services/securityApi.js';
 import { FormError } from '../components/BusinessUI.jsx';
+import PasswordField from '../components/PasswordField.jsx';
 
 export default function ChangePassword() {
   const { user, changePassword } = useAuth();
@@ -12,7 +13,7 @@ export default function ChangePassword() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const lock = useRef(false);
-  const field = (name, label, autoComplete) => <label>{label}<input required type="password" autoComplete={autoComplete} value={form[name]} onChange={e => setForm(old => ({ ...old, [name]: e.target.value }))} /></label>;
+  const field = (name, label, autoComplete) => <PasswordField label={label} name={name} autoComplete={autoComplete} value={form[name]} onChange={e => setForm(old => ({ ...old, [name]: e.target.value }))} />;
   async function submit(event) {
     event.preventDefault();
     if (lock.current) return;

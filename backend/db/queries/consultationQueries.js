@@ -19,7 +19,9 @@ export async function withConsultationTransaction(work) {
 
 export async function lockActiveUser(id, db) {
   const { rows } = await db.query(
-    'SELECT id, email, role FROM users WHERE id = $1 AND is_active FOR SHARE', [id],
+    `SELECT id, email, role, is_active, credential_version, password_change_required,
+       COALESCE(temporary_password_expires_at > statement_timestamp(), TRUE) AS credential_valid
+     FROM users WHERE id = $1 AND is_active FOR SHARE`, [id],
   );
   return rows[0] ?? null;
 }

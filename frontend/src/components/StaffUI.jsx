@@ -1,3 +1,4 @@
+import PasswordField from './PasswordField.jsx';
 import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/useAuth.js';
@@ -87,7 +88,7 @@ export function Editor({
       run(() => onSubmit(values));
     }}><h3>{title}</h3><fieldset disabled={busy}><div className="nd-form-grid">{fields.map(f => {
             const val = values[f.name] ?? '';
-            return <div className={f.wide ? 'nd-staff-wide' : ''} key={f.name}>{f.type === 'checkbox' ? <label className="nd-staff-check"><input type="checkbox" checked={Boolean(val)} onChange={e => set(f.name, e.target.checked)} />{f.label}</label> : f.options ? <SelectField label={f.label} value={val} onChange={v => set(f.name, v)} options={f.options} empty={f.empty} required={f.required} /> : f.type === 'textarea' ? <Field label={f.label} required={f.required}><textarea rows={4} value={val} required={f.required} maxLength={f.maxLength} onChange={e => set(f.name, e.target.value)} /></Field> : <Field label={f.label} required={f.required} type={f.type || 'text'} maxLength={f.maxLength} minLength={f.minLength} autoComplete={f.type === 'password' ? 'new-password' : undefined} step={f.step} value={val} onChange={e => set(f.name, e.target.value)} />}</div>;
+            return <div className={f.wide ? 'nd-staff-wide' : ''} key={f.name}>{f.type === 'checkbox' ? <label className="nd-staff-check"><input type="checkbox" checked={Boolean(val)} onChange={e => set(f.name, e.target.checked)} />{f.label}</label> : f.options ? <SelectField label={f.label} value={val} onChange={v => set(f.name, v)} options={f.options} empty={f.empty} required={f.required} /> : f.type === 'textarea' ? <Field label={f.label} required={f.required}><textarea rows={4} value={val} required={f.required} maxLength={f.maxLength} onChange={e => set(f.name, e.target.value)} /></Field> : f.type === 'password' ? <PasswordField label={f.label} required={f.required} autoComplete="new-password" value={val} onChange={e => set(f.name, e.target.value)} /> : <Field label={f.label} required={f.required} type={f.type || 'text'} maxLength={f.maxLength} minLength={f.minLength} step={f.step} value={val} onChange={e => set(f.name, e.target.value)} />}</div>;
           })}</div><div className="nd-actions"><button className="nd-button" disabled={busy}>{busy ? 'Saving…' : submitLabel}</button>{onCancel && <button type="button" className="nd-button nd-button--outline" onClick={onCancel}>Cancel</button>}</div></fieldset></form>}</ActionBox>;
 }
 // Filter keys are supplied per backend validator. Each panel owns its page and resets on filter changes.

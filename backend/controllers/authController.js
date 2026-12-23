@@ -1,7 +1,7 @@
 import { changePassword, resetAccountPassword } from '../services/credentialService.js';
 import { env } from '../config/env.js';
-import { sessionCookieName, sessionCookieOptions } from '../middleware/authMiddleware.js';
-import { registerClient, loginClient } from '../services/authService.js';
+import { sessionCookieName, sessionCookieOptions, readSessionCookie } from '../middleware/authMiddleware.js';
+import { registerClient, loginClient, logoutAllSessions } from '../services/authService.js';
 import { success } from '../utils/http.js';
 
 function setSession(res, token) {
@@ -20,9 +20,10 @@ export async function login(req, res) {
   return success(res, { user }, 'Logged in');
 }
 
-export function logout(req, res) {
+export async function logout(req, res) {
+  await logoutAllSessions(readSessionCookie(req));
   res.clearCookie(sessionCookieName, sessionCookieOptions);
-  return success(res, null, 'Logged out');
+  return success(res, null, 'Signed out on all devices');
 }
 
 export function getMe(req, res) {

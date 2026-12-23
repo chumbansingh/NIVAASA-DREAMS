@@ -1,4 +1,4 @@
-import { withActivityTransaction, recordLogin } from '../db/queries/activityQueries.js';
+import { withActivityTransaction, recordLogin, setActivityActor } from '../db/queries/activityQueries.js';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { randomBytes } from 'node:crypto';
@@ -6,6 +6,9 @@ import { env } from '../config/env.js';
 import { AppError } from '../utils/http.js';
 import { requireCurrentCredential, safeSessionUser } from '../utils/credentialPolicy.js';
 import { insertClient, findUserForLogin, findUserById } from '../db/queries/userQueries.js';
+
+import { withConsultationTransaction } from '../db/queries/consultationQueries.js';
+import { revokeCredentialVersion } from '../db/queries/credentialQueries.js';
 
 const secret = Buffer.from(env.JWT_SECRET, 'hex');
 const issuer = 'nivaasa-api';
@@ -56,4 +59,17 @@ export async function authenticateSession(token) {
   const record = await findUserById(Number(payload.sub));
   requireCurrentCredential(record, payload.cv);
   return { user: safeSessionUser(record), version: record.credential_version };
+}
+
+// Logout intentionally revokes every session of the current credential version.
+// An absent, malformed, expired or already-revoked token is safe to clear.
+export async function logoutAllSessions(token) {
+  if (!token) return;
+  let session;
+  try { session = await authenticateSession(token); }
+  catch (error) { if (error instanceof AppError && error.status === 401) return; throw error; }
+  await withConsultationTransaction(async db => {
+    await setActivityActor(db, session.user);
+    await revokeCredentialVersion(session.user.id, session.version, db);
+  });
 }

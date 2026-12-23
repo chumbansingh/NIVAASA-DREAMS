@@ -9,7 +9,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "test": "node scripts/check-test-schema.js && node --test --test-concurrency=1 tests/auth.test.js tests/users.test.js tests/services.test.js tests/projects.test.js tests/consultations.test.js tests/appointments.test.js tests/messages.test.js tests/dashboard.test.js tests/engineers.test.js tests/assignments.test.js tests/activity.test.js tests/credentials.test.js tests/credentialPolicy.test.js tests/deploymentPolicy.test.js"
+    "test": "node scripts/check-test-schema.js && node --test --test-concurrency=1 tests/auth.test.js tests/users.test.js tests/services.test.js tests/projects.test.js tests/consultations.test.js tests/appointments.test.js tests/messages.test.js tests/dashboard.test.js tests/engineers.test.js tests/assignments.test.js tests/activity.test.js tests/credentials.test.js tests/credentialPolicy.test.js tests/deploymentPolicy.test.js tests/registrationPolicy.test.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

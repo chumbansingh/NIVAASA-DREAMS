@@ -3,7 +3,7 @@
 # Install a valid certificate before enabling the TLS server. Not a CDN/proxy-chain config.
 map $request_uri $nivaasa_robots {
     default "";
-    ~*^/(api|admin|engineer|profile|login|register|change-password)(/|[?]|$) "noindex, nofollow";
+    ~*^/(api|admin|engineer|profile|login|register|change-password|consultation)(/|[?]|$) "noindex, nofollow";
 }
 # No query strings, cookies or request bodies in access logs.
 log_format nivaasa_safe '$time_iso8601 $request_method $status $request_time';

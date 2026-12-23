@@ -12,7 +12,7 @@ PostgreSQL 18 (reference version), Express 5, React/Vite and Node.js 24 LTS; pla
 | Engineer | Admin-provisioned temporary credential, accept/reject/complete assigned meetings, own history/profile |
 | Admin | Users, staff, services, projects, consultations, scheduling, inbox, audit history, recovery |
 
-Appointment requests are coordinated by admins. Engineers have independent calendars; database constraints prevent overlapping reserved slots. Guest consultation submissions are not retrospectively attached to client accounts. All displayed meeting times are Nepal time. Notifications are persistent in-app only; automated email/SMS are not configured. Image assets are URLs or existing public paths, not uploads.
+Appointment requests are coordinated by admins. Engineers have independent calendars; database constraints prevent overlapping reserved slots. New consultation requests require a signed-in client or administrator. Historical guest submissions remain available to administrators and are not retrospectively attached to client accounts; the contact form remains public. Logout revokes all sessions of the current credential version, and account deactivation revokes previous sessions. All displayed meeting times are Nepal time. Notifications are persistent in-app only; automated email/SMS are not configured. Image assets are URLs or existing public paths, not uploads.
 
 ## Local development (existing Phase 5A installation)
 
@@ -47,7 +47,7 @@ node scripts/verify-build.mjs
 npm run preview
 ```
 
-Run the actual three-account workflow on the development environment as well. Backend regression expected 82 tests (77 previous + 5 policy tests); frontend 42 tests. The CI-only production smoke test creates disposable records and is intentionally excluded from the local suite.
+Run the actual three-account workflow on the development environment as well. Backend regression expected 85 tests (82 previous + 3 registration policy tests); frontend 47 tests. The CI-only production smoke test creates disposable records and is intentionally excluded from the local suite.
 
 ## Source and database layout
 
@@ -62,4 +62,4 @@ Run the actual three-account workflow on the development environment as well. Ba
 
 Read [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) before any public release. Phase 5B provides templates only: no server or domain has been selected or configured. Production API expects one local TLS reverse proxy, binds to 127.0.0.1, requires HTTPS, validates key schema objects, and offers `/api/health` (liveness) and `/api/ready` (database connectivity). Credentials, certificate keys, backups and production environment files must never be committed.
 
-Before go-live: complete CI, staging deployment, permission smoke, restore drill, real HTTPS and three-role checks, recovery drills, dependency review and privacy/retention policy. Manual administrator-assisted recovery is the current product design; MFA and automated verified email recovery are not implemented. Do not interpret this repository as independently security-certified.
+Before go-live: complete CI, staging deployment, permission smoke, restore drill, real HTTPS and three-role checks, recovery drills, dependency review and privacy/retention policy. Manual administrator-assisted recovery is the current product design; MFA, mailbox ownership verification and automated verified email recovery are not implemented. Known email-domain typos are rejected for new accounts, but this does not verify mailbox ownership. Public release remains on hold pending the release gates in docs/PRE_RELEASE_REVIEW.md. Do not interpret this repository as independently security-certified.

@@ -37,7 +37,8 @@ export function nepalTime(value) {
 }
 const optional = value => String(value ?? '').trim() || null;
 export function consultationPayload(values, user) {
-  return { full_name: values.full_name.trim(), email: (user?.email ?? values.email).trim().toLowerCase(), phone: optional(values.phone), service_id: values.service_id ? Number(values.service_id) : null, project_type: optional(values.project_type), location: optional(values.location), budget_range: optional(values.budget_range), preferred_date: optional(values.preferred_date), message: optional(values.message) };
+  if (!user?.email || !['client', 'admin'].includes(user.role)) throw new ApiError('Sign in with an eligible account to request a consultation.', 401);
+  return { full_name: values.full_name.trim(), email: user.email.trim().toLowerCase(), phone: optional(values.phone), service_id: values.service_id ? Number(values.service_id) : null, project_type: optional(values.project_type), location: optional(values.location), budget_range: optional(values.budget_range), preferred_date: optional(values.preferred_date), message: optional(values.message) };
 }
 export function messagePayload(values) {
   return { name: values.name.trim(), email: values.email.trim().toLowerCase(), phone: optional(values.phone), subject: optional(values.subject), message: values.message.trim() };

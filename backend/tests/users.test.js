@@ -146,6 +146,8 @@ test('Phase 3A users: profiles, permissions, pagination and account status', asy
       assert.equal(inactive.pagination.total, 1);
       assert.equal(inactive.users[0].id, client.id);
       assert.equal(expect(await statusRequest(client.id, true, aCookie), 200).user.is_active, true);
+      // Reactivation must not revive the previous credential version.
+      expect(await request('/api/auth/me', { cookie: clientCookie }), 401);
       const freshCookie = await login(client);
       expect(await request('/api/users/me', { cookie: freshCookie }), 200);
     });

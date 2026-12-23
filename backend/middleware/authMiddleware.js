@@ -8,7 +8,7 @@ export const sessionCookieOptions = Object.freeze({
   httpOnly: true, secure: env.production, sameSite: 'lax', path: '/',
 });
 
-function readSessionCookie(req) {
+export function readSessionCookie(req) {
   const prefix = `${sessionCookieName}=`;
   const matches = (req.headers.cookie ?? '').split(';').map(value => value.trim()).filter(value => value.startsWith(prefix));
   if (matches.length !== 1) return null;
@@ -30,12 +30,4 @@ export async function protect(req, res, next) {
     requireBusinessAccess(req.user);
     next();
   });
-}
-
-export async function optionalProtect(req, res, next) {
-  const hasSession = (req.headers.cookie ?? '').split(';')
-    .some(value => value.trim().split('=', 1)[0].trim() === sessionCookieName);
-  if (!hasSession) return next();
-  // Never silently downgrade an expired or malformed session to a guest request.
-  return protect(req, res, next);
 }

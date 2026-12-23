@@ -47,7 +47,7 @@ function Layout() {
       <Route path="/projects" element={<Projects />} />
       <Route path="/projects/:id" element={<ProjectDetails />} />
       <Route path="/contact" element={<Contact />} />
-      <Route path="/consultation" element={<Consultation />} />
+      <Route path="/consultation" element={<ProtectedRoute roles={['client', 'admin']}><Consultation /></ProtectedRoute>} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/change-password" element={<ProtectedRoute allowPasswordChange><ChangePassword /></ProtectedRoute>} />

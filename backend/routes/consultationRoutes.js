@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { createConsultation, getMyConsultations, getAllConsultations,
   getConsultationById, updateConsultationStatus } from '../controllers/consultationController.js';
-import { optionalProtect, protect } from '../middleware/authMiddleware.js';
+import { protect } from '../middleware/authMiddleware.js';
 import { requireRole } from '../middleware/roleMiddleware.js';
 import { validate } from '../middleware/validateMiddleware.js';
 import { consultationLimiter } from '../middleware/rateLimitMiddleware.js';
@@ -10,7 +10,7 @@ import { createConsultationSchema, consultationFilterSchema,
   updateConsultationStatusSchema } from '../validators/consultationValidator.js';
 
 const router = Router();
-router.post('/', consultationLimiter, optionalProtect, validate(createConsultationSchema), createConsultation);
+router.post('/', protect, requireRole('client', 'admin'), consultationLimiter, validate(createConsultationSchema), createConsultation);
 router.get('/me', protect, requireRole('client', 'admin'), validate(consultationFilterSchema, 'query'), getMyConsultations);
 router.get('/', protect, requireRole('admin'), validate(consultationFilterSchema, 'query'), getAllConsultations);
 router.get('/:id', protect, requireRole('client', 'admin'), validate(idSchema, 'params'), getConsultationById);

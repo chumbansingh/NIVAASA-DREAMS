@@ -1,5 +1,6 @@
 import { setActivityActor } from '../db/queries/activityQueries.js';
 import { AppError } from '../utils/http.js';
+import { requireCurrentCredential, requireBusinessAccess } from '../utils/credentialPolicy.js';
 import * as queries from '../db/queries/consultationQueries.js';
 
 const transitions = {
@@ -17,22 +18,25 @@ function todayInNepal() {
   return `${part('year')}-${part('month')}-${part('day')}`;
 }
 
-export async function submitConsultation(input, user) {
+export async function submitConsultation(input, user, version) {
+  if (!user) throw new AppError(401, 'Authentication required');
+  if (!['client', 'admin'].includes(user.role)) throw new AppError(403, 'Insufficient permissions');
   if (input.preferred_date && input.preferred_date < todayInNepal()) {
     throw new AppError(400, 'Preferred date cannot be in the past');
   }
   return queries.withConsultationTransaction(async db => {
-    const account = user ? await queries.lockActiveUser(user.id, db) : null;
-    if (user && !account) throw new AppError(401, 'Invalid or expired session');
-    if (account?.role === 'engineer') throw new AppError(403, 'Engineers cannot submit client consultations');
-    if (account && input.email !== account.email) {
+    const account = await queries.lockActiveUser(user.id, db);
+    requireCurrentCredential(account, version);
+    requireBusinessAccess(account);
+    if (!['client', 'admin'].includes(account.role)) throw new AppError(403, 'Insufficient permissions');
+    if (input.email !== account.email) {
       throw new AppError(400, 'Use your registered email for an authenticated consultation');
     }
     if (input.service_id && !await queries.lockActiveService(input.service_id, db)) {
       throw new AppError(400, 'Selected service is unavailable');
     }
     await setActivityActor(db, account);
-    return queries.insertConsultation(account?.id ?? null, input, db);
+    return queries.insertConsultation(account.id, input, db);
   });
 }
 

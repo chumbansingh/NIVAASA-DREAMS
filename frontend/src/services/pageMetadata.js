@@ -9,11 +9,10 @@ const publicPages = new Map([
   ['/about', { title: 'About Us', description: 'Learn about the design approach and engineering consultancy services of Nivaasa Dreams Private Limited.' }],
   ['/services', { title: 'Engineering & Design Services', description: 'Explore architectural design, structural engineering and construction consultancy services.' }],
   ['/projects', { title: 'Project Portfolio', description: 'Explore the published project portfolio of Nivaasa Dreams.' }],
-  ['/consultation', { title: 'Request a Consultation', description: 'Discuss your project requirements and request a consultation with Nivaasa Dreams.' }],
   ['/contact', { title: 'Contact Us', description: 'Contact the Nivaasa Dreams team for architecture, engineering and construction enquiries.' }],
 ]);
 const privatePages = new Map([
-  ['/login', 'Sign In'], ['/change-password', 'Change Password'], ['/register', 'Create an Account'], ['/profile', 'Client Workspace'], ['/engineer/dashboard', 'Engineering Workspace'],
+  ['/consultation', 'Request a Consultation'], ['/login', 'Sign In'], ['/change-password', 'Change Password'], ['/register', 'Create an Account'], ['/profile', 'Client Workspace'], ['/engineer/dashboard', 'Engineering Workspace'],
 ]);
 export function pageMetadata(pathname) {
   const path = String(pathname).toLowerCase().replace(/\/+$/, '') || '/';

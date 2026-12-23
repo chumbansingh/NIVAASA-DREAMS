@@ -41,6 +41,7 @@ export async function request(path, { method = 'GET', body, signal } = {}) {
     return payload.data;
   } catch (error) {
     if (signal?.aborted || error instanceof ApiError) throw error;
+    if (method !== 'GET' && method !== 'HEAD') throw new ApiError(timedOut ? 'The request timed out. Its outcome is uncertain; check your records before submitting again.' : 'Connection interrupted. Check whether the action succeeded before submitting again.');
     throw new ApiError(timedOut ? 'The request timed out. Please try again.' : 'Cannot reach the server. Please try again.');
   } finally {
     clearTimeout(timer);

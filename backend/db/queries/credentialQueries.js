@@ -25,3 +25,8 @@ export async function issueTemporaryPassword(id, hash, db) {
     RETURNING temporary_password_expires_at AS expires_at`, [id, hash]);
   return rows[0] ?? null;
 }
+
+export async function revokeCredentialVersion(id, version, db) {
+  await db.query(`UPDATE users SET credential_version = credential_version + 1
+    WHERE id = $1 AND credential_version = $2 AND is_active`, [id, version]);
+}
