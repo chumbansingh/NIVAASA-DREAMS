@@ -1,0 +1,14 @@
+import { Router } from 'express';
+import { protect } from '../middleware/authMiddleware.js';
+import { requireRole } from '../middleware/roleMiddleware.js';
+import { validate } from '../middleware/validateMiddleware.js';
+import { idSchema } from '../validators/commonValidator.js';
+import { activityFilterSchema, notificationFilterSchema, notificationReadSchema } from '../validators/activityValidator.js';
+import { getActivity, getNotifications, updateNotification, markAllRead } from '../controllers/activityController.js';
+export const activityRoutes = Router();
+activityRoutes.get('/',protect,requireRole('admin'),validate(activityFilterSchema,'query'),getActivity);
+export const notificationRoutes = Router();
+notificationRoutes.use(protect);
+notificationRoutes.get('/',validate(notificationFilterSchema,'query'),getNotifications);
+notificationRoutes.patch('/read-all',markAllRead);
+notificationRoutes.patch('/:id/read',validate(idSchema,'params'),validate(notificationReadSchema),updateNotification);

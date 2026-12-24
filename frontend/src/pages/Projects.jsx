@@ -1,0 +1,13 @@
+import { useCallback, useState } from 'react';
+import { business } from '../services/businessApi.js';
+import { useRemote } from '../hooks/useRemote.js';
+import { PageIntro, RemoteState, RecordImage, Pagination, Status } from '../components/BusinessUI.jsx';
+import { ActionLink } from '../components/UI.jsx';
+const empty = { search: '', category: '', status: '' };
+export default function Projects() {
+  const [draft, setDraft] = useState(empty);
+  const [filters, setFilters] = useState(empty);
+  const [page, setPage] = useState(1);
+  const resource = useRemote(useCallback(options => business.projects({ ...filters, page, limit: 9 }, options), [filters, page]));
+  return <main className="nd-business"><PageIntro eyebrow="OUR PORTFOLIO" title="Explore our published work." description="Browse project records by category, location or progress. Only published projects are shown." /><section className="nd-container nd-section"><form className="nd-filter" onSubmit={e=>{e.preventDefault();setPage(1);setFilters({...draft,search:draft.search.trim(),category:draft.category.trim()});}}><label className="nd-field">Search<input maxLength={100} value={draft.search} onChange={e=>setDraft({...draft,search:e.target.value})} placeholder="Project or location" /></label><label className="nd-field">Category (exact name)<input maxLength={100} value={draft.category} onChange={e=>setDraft({...draft,category:e.target.value})} placeholder="Residential" /></label><label className="nd-field">Status<select value={draft.status} onChange={e=>setDraft({...draft,status:e.target.value})}><option value="">All statuses</option>{['upcoming','ongoing','completed'].map(s=><option key={s}>{s}</option>)}</select></label><button className="nd-button">Apply filters</button><button type="button" className="nd-button nd-button--outline" onClick={()=>{setDraft(empty);setFilters(empty);setPage(1);}}>Clear</button></form><RemoteState resource={resource} empty={resource.data?.projects.length === 0 && 'No published projects match your filters.'}><div className="nd-catalog-grid">{resource.data?.projects.map(project=><article className="nd-catalog-card" key={project.id}><RecordImage src={project.cover_image} alt={project.title} /><div><div className="nd-record-meta"><span>{project.category || 'Project'}</span><Status value={project.status} /></div><h2>{project.title}</h2><p>{project.location || 'Location not specified'}</p><p className="nd-clamp">{project.description}</p><ActionLink to={`/projects/${project.id}`} variant="outline">View project</ActionLink></div></article>)}</div></RemoteState><Pagination data={resource.data?.pagination} page={page} onPage={setPage} /></section></main>;
+}

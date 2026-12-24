@@ -1,0 +1,25 @@
+[Unit]
+Description=Nivaasa Dreams Express API
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=nivaasa
+Group=nivaasa
+WorkingDirectory=/srv/nivaasa/backend
+EnvironmentFile=/etc/nivaasa/backend.env
+ExecStart=/usr/bin/node /srv/nivaasa/backend/server.js
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=15s
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,90 @@
+name: Nivaasa CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: nivaasa_ci
+          POSTGRES_PASSWORD: ci-only-disposable-password
+          POSTGRES_DB: nivaasa_dreams_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U nivaasa_ci -d nivaasa_dreams_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      NODE_ENV: test
+      DB_HOST: 127.0.0.1
+      DB_PORT: '5432'
+      DB_USER: nivaasa_ci
+      DB_PASSWORD: ci-only-disposable-password
+      DB_NAME: nivaasa_dreams_test
+      DB_SSL: 'false'
+      JWT_SECRET: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
+      JWT_EXPIRES_IN: 1h
+      CLIENT_ORIGINS: http://localhost:5173
+      PGHOST: 127.0.0.1
+      PGPORT: '5432'
+      PGUSER: nivaasa_ci
+      PGPASSWORD: ci-only-disposable-password
+      PGDATABASE: nivaasa_dreams_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install PostgreSQL client
+        run: |
+          if ! command -v psql >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql-client
+          fi
+      - name: Initialize disposable database
+        run: bash scripts/init-fresh-db.sh nivaasa_dreams_test
+      - name: Install backend from lockfile
+        working-directory: backend
+        run: npm ci
+      - name: Install frontend from lockfile
+        working-directory: frontend
+        run: npm ci
+      - name: Backend regression
+        working-directory: backend
+        run: npm test
+      - name: Frontend regression
+        working-directory: frontend
+        run: npm test
+      - name: Frontend lint
+        working-directory: frontend
+        run: npm run lint
+      - name: Production build
+        working-directory: frontend
+        env:
+          VITE_API_URL: /api
+        run: npm run build -- --manifest
+      - name: Verify build
+        working-directory: frontend
+        run: node scripts/verify-build.mjs
+      - name: Prepare restricted production-style runtime role
+        run: |
+          psql -X -v ON_ERROR_STOP=1 -c "CREATE ROLE nivaasa_runtime_ci LOGIN PASSWORD 'ci-only-runtime-password'"
+          psql -X -v ON_ERROR_STOP=1 -v runtime_role=nivaasa_runtime_ci -f database/production-runtime-grants.sql
+      - name: Production-mode API smoke test with restricted runtime role
+        working-directory: backend
+        env:
+          NIVAASA_CI_DISPOSABLE: '1'
+          NODE_ENV: production
+          DB_USER: nivaasa_runtime_ci
+          DB_PASSWORD: ci-only-runtime-password
+          CLIENT_ORIGINS: https://nivaasa.example.invalid
+        run: node --test tests/productionSmoke.test.js

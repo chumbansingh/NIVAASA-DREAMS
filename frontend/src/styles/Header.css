@@ -1,0 +1,63 @@
+/* R4: a compact horizontal identity, centered navigation and grouped account actions. */
+:root { --nd-header-height: 74px; }
+html { scroll-padding-top: calc(var(--nd-header-height) + 12px); }
+.nd-header { background: var(--nd-surface); border-bottom: 1px solid var(--nd-border); box-shadow: 0 3px 18px #08182d08; }
+.nd-header .nd-nav { display: flex; width: min(92%, 1380px); min-height: var(--nd-header-height); gap: clamp(12px, 1.65vw, 25px); justify-content: flex-start; }
+.nd-header .nd-brand { flex: 0 0 auto; margin-right: clamp(10px, 1.4vw, 22px); }
+.nd-header .nd-brand-logo { width: 166px; height: auto; aspect-ratio: 10 / 3; object-fit: contain; background: transparent; border-radius: 0; }
+.nd-header .nd-brand-logo--dark { display: none; }
+:root[data-theme="dark"] .nd-header .nd-brand-logo--light { display: none; }
+:root[data-theme="dark"] .nd-header .nd-brand-logo--dark { display: block; }
+
+.nd-header .nd-nav-links { display: flex; flex: 1 1 auto; min-width: 0; order: 1; justify-content: space-between; gap: 18px; font-size: .86rem; }
+.nd-nav-primary { display: flex; align-items: center; gap: clamp(6px, 1vw, 16px); margin-inline: auto; }
+.nd-nav-primary > a { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 9px; border-radius: 6px; color: var(--nd-muted); font-weight: 600; white-space: nowrap; transition: background .2s ease, color .2s ease; }
+.nd-nav-primary > a.active { color: var(--nd-blue); font-weight: 700; }
+.nd-nav-primary > a.active::after { content: ''; position: absolute; bottom: 3px; left: 9px; right: 9px; height: 2px; border-radius: 2px; background: var(--nd-blue); }
+.nd-nav-primary > a:hover { color: var(--nd-ink); background: var(--nd-hover); }
+.nd-header .nd-nav-actions { display: flex; align-items: center; gap: 12px; border-left: 1px solid var(--nd-border); padding-left: 18px; flex: 0 0 auto; }
+.nd-nav-signin { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; color: var(--nd-ink); white-space: nowrap; }
+.nd-header .nd-nav-cta { min-height: 44px; border-radius: 7px; padding: 11px 15px; font-size: .84rem; white-space: nowrap; gap: 9px; }
+.nd-header .nd-nav-tools { order: 2; display: flex; align-items: center; flex: 0 0 auto; gap: 8px; }
+.nd-header .nd-theme-toggle, .nd-header .nd-menu-toggle { width: 44px; height: 44px; flex: 0 0 44px; padding: 0; border-radius: 8px; background: transparent; color: var(--nd-ink); border: 1px solid var(--nd-border); }
+.nd-header .nd-theme-toggle { display: inline-grid; place-items: center; }
+.nd-header .nd-menu-toggle { display: none; }
+.nd-header .nd-theme-toggle:hover, .nd-header .nd-menu-toggle:hover { color: var(--nd-blue); background: var(--nd-hover); border-color: var(--nd-control-border); }
+.nd-account-menu { position: relative; min-width: 0; }
+.nd-account-trigger { display: flex; align-items: center; gap: 6px; color: var(--nd-ink); min-height: 44px; padding: 0 8px; border-radius: 7px; cursor: pointer; list-style: none; white-space: nowrap; }
+.nd-account-trigger::-webkit-details-marker { display: none; }
+.nd-account-trigger::marker { content: ''; }
+.nd-account-trigger:hover, .nd-account-menu[open] .nd-account-trigger { background: var(--nd-hover); }
+.nd-account-trigger:focus-visible { outline: 3px solid var(--nd-focus); outline-offset: 3px; }
+.nd-account-chevron { transition: transform .2s ease; }
+.nd-account-menu[open] .nd-account-chevron { transform: rotate(180deg); }
+.nd-account-panel { position: absolute; top: calc(100% + 12px); right: 0; width: 228px; max-width: calc(100vw - 32px); padding: 7px; border: 1px solid var(--nd-border); border-radius: 11px; background: var(--nd-surface); box-shadow: var(--nd-shadow); color: var(--nd-ink); z-index: 1002; }
+.nd-account-caption { display: grid; gap: 1px; padding: 10px 11px 12px; border-bottom: 1px solid var(--nd-border); margin-bottom: 4px; overflow-wrap: anywhere; }
+.nd-account-caption strong { font-size: .86rem; font-weight: 700; line-height: 1.4; }
+.nd-account-caption span { font-size: .75rem; color: var(--nd-muted); text-transform: capitalize; }
+.nd-account-panel > a, .nd-account-panel > button { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 8px 11px; border-radius: 5px; font-size: .86rem; font-weight: 600; text-decoration: none; }
+.nd-account-panel > a:hover, .nd-account-panel > button:hover:not(:disabled) { background: var(--nd-hover); color: var(--nd-blue); text-decoration: none; }
+.nd-account-panel > button { color: var(--nd-error-ink); }
+@media (max-width: 1180px) {
+  :root { --nd-header-height: 68px; }
+  .nd-header .nd-nav { justify-content: space-between; }
+  .nd-header .nd-brand { margin-right: auto; }
+  .nd-header .nd-brand-logo { width: 150px; }
+  .nd-header .nd-menu-toggle { display: inline-grid; place-items: center; }
+  .nd-header .nd-nav-links { display: none; position: absolute; inset: 100% 0 auto; padding: 14px 4% 20px; background: var(--nd-surface); border-bottom: 1px solid var(--nd-border); box-shadow: var(--nd-shadow); max-height: calc(100dvh - var(--nd-header-height)); overflow-y: auto; }
+  .nd-header .nd-nav-links.is-open { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+  .nd-nav-primary { flex-direction: column; align-items: stretch; margin: 0; gap: 3px; }
+  .nd-nav-primary > a { justify-content: flex-start; padding-inline: 12px; }
+  .nd-nav-primary > a.active { background: var(--nd-hover); }
+  .nd-nav-primary > a.active::after { left: 0; right: auto; bottom: 9px; top: 9px; height: auto; width: 3px; }
+  .nd-header .nd-nav-actions { flex-direction: column; align-items: stretch; gap: 8px; border: 0; border-top: 1px solid var(--nd-border); padding: 12px 0 0; }
+  .nd-nav-signin { padding-inline: 12px; }
+  .nd-account-trigger { padding-inline: 12px; }
+  .nd-account-chevron { margin-left: auto; }
+  .nd-account-panel { position: static; width: 100%; max-width: none; margin-top: 5px; box-shadow: none; }
+}
+@media (max-width: 380px) {
+  .nd-header .nd-brand-logo { width: 136px; }
+  .nd-header .nd-nav { gap: 8px; }
+  .nd-header .nd-nav-tools { gap: 6px; }
+}
